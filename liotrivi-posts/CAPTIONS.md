@@ -56,3 +56,6 @@
 Κρατήσεις: 210 5726 570 · liotriviperisteri.gr
 
 #λιοτρίβι #σάββατοβράδυ #livemusic #περιστέρι #ανθούπολη #μεζεδοπωλείο
+
+## story-nistisima (story 9:16)
+Story — δεν χρειάζεται λεζάντα. Προαιρετικά sticker «Κλήση» με το 210 5726 570 ή link sticker στο liotriviperisteri.gr.
