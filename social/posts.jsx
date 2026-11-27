@@ -1175,7 +1175,6 @@ const ReelCover = ({ cover, index }) => (
     </div>
 
     <div className="social-reel__foot">
-      <span className="social-reel__index">{String(index + 1).padStart(2, '0')}<span>/{String(REEL_COVERS.length).padStart(2, '0')}</span></span>
       <span>www.ubd.gr</span>
     </div>
   </div>

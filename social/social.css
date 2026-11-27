@@ -2497,3 +2497,5 @@ img.social-box__mark {
 .social-reel__foot { color: rgba(255, 255, 255, .85); }
 .social-reel__index { color: #fff2c2; }
 .social-reel__index span { color: rgba(255, 255, 255, .6); }
+
+.social-reel__foot { justify-content: center; }
