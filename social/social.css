@@ -2460,3 +2460,40 @@ img.social-box__mark {
 .social-reel__title-top { font-size: 6rem; }
 .social-reel__title-accent { font-size: 10.4rem; }
 .social-reel__medal.is-empty { visibility: hidden; }
+
+/* Reel covers v2: the profile's turquoise */
+.social-reel {
+  background: radial-gradient(115% 70% at 50% 40%, #19bcd6 0%, #0aa5c0 28%, #0292ad 55%, #01758c 82%, #015a6c 100%);
+}
+.social-reel__bg .lux-hero__grid { opacity: .35; filter: brightness(1.6); }
+.social-reel__beam { background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255, 255, 255, .16) 175deg, rgba(255, 236, 180, .14) 185deg, transparent 200deg); }
+.social-reel__halo { background: radial-gradient(circle, rgba(255, 255, 255, .26) 0%, rgba(160, 240, 255, .12) 32%, rgba(242, 207, 124, .08) 48%, transparent 66%); }
+.social-reel__ring--a { border-color: rgba(255, 233, 170, .75); border-left-color: transparent; border-bottom-color: rgba(255, 233, 170, .2); }
+.social-reel__ring--b { border-color: rgba(255, 255, 255, .28); }
+.social-reel__ring--c { border-color: rgba(255, 255, 255, .14); border-top-color: rgba(255, 255, 255, .6); }
+
+.social-reel__logo-wrap {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .28), rgba(255, 255, 255, .08) 60%);
+  border-color: rgba(255, 255, 255, .35);
+  box-shadow: inset 0 0 60px rgba(255, 255, 255, .18), 0 30px 70px -30px rgba(1, 50, 62, .8);
+}
+.social-reel__logo { filter: brightness(0) invert(1) drop-shadow(0 6px 18px rgba(1, 50, 62, .55)); }
+
+.social-reel__kicker { color: #fff2c2; text-shadow: 0 2px 10px rgba(1, 50, 62, .5); }
+.social-reel__kicker-line { background: linear-gradient(90deg, transparent, #fff2c2); }
+.social-reel__kicker-line:last-child { background: linear-gradient(90deg, #fff2c2, transparent); }
+
+.social-reel__title-top { text-shadow: 0 4px 18px rgba(1, 50, 62, .45); }
+.social-reel__title-accent {
+  background: linear-gradient(180deg, #fffaf0 0%, #ffe9a8 45%, #f2c463 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 6px 16px rgba(1, 50, 62, .55));
+}
+
+.social-reel__cta { color: #ffe9a8; background: #052a36; box-shadow: 0 20px 50px -18px rgba(1, 40, 50, .9); }
+.social-reel__medal { box-shadow: 0 0 0 6px rgba(255, 255, 255, .22), 0 18px 40px -14px rgba(1, 50, 62, .8); }
+.social-reel__foot { color: rgba(255, 255, 255, .85); }
+.social-reel__index { color: #fff2c2; }
+.social-reel__index span { color: rgba(255, 255, 255, .6); }
