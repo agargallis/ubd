@@ -17,7 +17,7 @@ import { SHUTTERS } from './content/shutters';
 import { EXCUSES } from './content/excuses';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1124,6 +1124,63 @@ const ExcusesCta = ({ theme }) => {
   );
 };
 
+/* ---------- Pinned reel covers (1080×1920, key content in the 3:4 grid crop) ---------- */
+
+const REEL_COVERS = [
+  { id: 'services-1', prefix: 'Οι', accent: 'υπηρεσίες', suffix: 'μας', numeral: 'I', kicker: 'Vol. I' },
+  { id: 'purpose', prefix: 'Ο', accent: 'σκοπός', suffix: 'μας', numeral: null, kicker: 'Why UBD' },
+  { id: 'services-2', prefix: 'Οι', accent: 'υπηρεσίες', suffix: 'μας', numeral: 'II', kicker: 'Vol. II' },
+];
+
+const ReelCover = ({ cover, index }) => (
+  <div className="social-reel">
+    <div className="social-reel__bg" aria-hidden="true">
+      <div className="lux-hero__grid" />
+      <span className="social-reel__beam" />
+      <span className="social-reel__halo" />
+      <span className="social-reel__ring social-reel__ring--a" />
+      <span className="social-reel__ring social-reel__ring--b" />
+      <span className="social-reel__ring social-reel__ring--c" />
+    </div>
+    <div className="lux-grain" aria-hidden="true" />
+
+    <div className="social-reel__safe">
+      <span className="social-reel__kicker">
+        <span className="social-reel__kicker-line" />
+        {cover.kicker}
+        <span className="social-reel__kicker-line" />
+      </span>
+
+      <span className="social-reel__logo-wrap">
+        <img src={LOGO_URL} alt="UBD" className="social-reel__logo" />
+      </span>
+
+      <span className="social-reel__ornament" aria-hidden="true">
+        <span className="lux-ornament__line" />
+        <span className="lux-ornament__diamond" />
+        <span className="lux-ornament__line" />
+      </span>
+
+      <h1 className="social-reel__title font-bold luxury-heading">
+        <span className="social-reel__title-top">{cover.prefix}</span>
+        <span className="lux-gold-text lux-gold-text--hero social-reel__title-accent">{cover.accent}</span>
+        <span className="social-reel__title-top">{cover.suffix}</span>
+      </h1>
+
+      <span className={`social-reel__medal ${cover.numeral ? '' : 'is-empty'}`}>{cover.numeral || '·'}</span>
+
+      <span className="social-reel__cta">
+        <Play className="h-8 w-8" /> Δες το reel
+      </span>
+    </div>
+
+    <div className="social-reel__foot">
+      <span className="social-reel__index">{String(index + 1).padStart(2, '0')}<span>/{String(REEL_COVERS.length).padStart(2, '0')}</span></span>
+      <span>www.ubd.gr</span>
+    </div>
+  </div>
+);
+
 /* ---------- Instagram highlight covers (1080×1920) ---------- */
 
 const HighlightCover = ({ icon: Icon, id }) => (
@@ -1210,6 +1267,12 @@ export const POSTS = [
     render: (theme) => <NewBusinessSteps theme={theme} slide={slide} />,
   })),
   { id: `new-business-${String(NEW_BUSINESS.stepSlides.length + 2).padStart(2, '0')}-cta`, theme: 'light', render: (theme) => <NewBusinessCta theme={theme} /> },
+  ...REEL_COVERS.map((cover, index) => ({
+    id: `reel-cover-${index + 1}-${cover.id}`,
+    theme: 'dark',
+    size: [1080, 1920],
+    render: () => <ReelCover cover={cover} index={index} />,
+  })),
   ...HIGHLIGHTS.map(({ id, icon }) => ({
     id: `highlight-${id}`,
     theme: 'dark',
