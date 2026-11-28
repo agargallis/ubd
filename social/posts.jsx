@@ -1297,7 +1297,11 @@ const DevSetupSlide = ({ theme, slide }) => {
   const offset = DEV_SETUP.slides.slice(0, slide).reduce((n, s) => n + s.items.length, 0);
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={DS_TOTAL} />}>
-      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-12" />
+      <span className="social-badge mb-7">
+        <Laptop className="h-7 w-7" />
+        {DEV_SETUP.cover.badge}
+      </span>
+      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
       <div className="social-grid social-ds__grid w-full">
         {data.items.map((tool, index) => (
           <SpotlightCard key={tool.slug} tilt={0} className="social-box rounded-[2rem] text-left">
@@ -1320,6 +1324,10 @@ const DevSetupClose = ({ theme }) => {
   const c = DEV_SETUP.close;
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={DS_TOTAL} total={DS_TOTAL} />}>
+      <span className="social-badge mb-7">
+        <Laptop className="h-7 w-7" />
+        {DEV_SETUP.cover.badge}
+      </span>
       <SectionHeading prefix={c.titlePrefix} accent={c.titleAccent} className="mb-10" />
       <div className="social-spg__why w-full mb-9">
         {c.items.map((item) => {
