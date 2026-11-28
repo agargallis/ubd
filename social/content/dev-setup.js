@@ -20,6 +20,7 @@ export const DEV_SETUP = {
         { slug: 'vscode', name: 'VS Code', role: 'Ο δωρεάν editor όπου γράφεις, τρέχεις και βλέπεις τα πάντα.', color: null },
         { slug: 'claude', name: 'Claude Code', role: 'Extension: AI που διαβάζει το project σου και χτίζει μαζί σου.', color: '#D97757' },
         { slug: 'openai', name: 'Codex', role: 'Extension: ο AI βοηθός της OpenAI, για κώδικα και διορθώσεις.', color: '#ffffff' },
+        { slug: 'gitlens', icon: 'gitGraph', name: 'GitLens', role: 'Extension: βλέπεις ποιος άλλαξε τι και πότε, μέσα στον κώδικα.', color: '#4CAEE8' },
       ],
     },
     {

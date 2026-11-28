@@ -19,7 +19,7 @@ import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import { DEV_SETUP } from './content/dev-setup';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1250,7 +1250,15 @@ const GuideWhy = ({ theme }) => {
 /* ---------- «Ένα laptop αρκεί» — dev setup (violet palette, dark only) ---------- */
 
 const DS_TOTAL = DEV_SETUP.slides.length + 2;
-const DS_ICONS = { laptop: Laptop, wallet: Wallet, bot: Bot, brain: Brain };
+const DS_ICONS = { laptop: Laptop, wallet: Wallet, bot: Bot, brain: Brain, gitGraph: GitGraph };
+// Tools without a bundled brand mark fall back to a Lucide icon in the brand colour.
+const ToolMark = ({ tool, className }) => {
+  if (tool.icon && DS_ICONS[tool.icon]) {
+    const Icon = DS_ICONS[tool.icon];
+    return <Icon className={className} style={{ color: tool.color }} strokeWidth={2.2} />;
+  }
+  return <BrandLogo slug={tool.slug} color={tool.color} className={className} />;
+};
 
 const DevSetupCover = ({ theme }) => {
   const c = DEV_SETUP.cover;
@@ -1270,7 +1278,7 @@ const DevSetupCover = ({ theme }) => {
       <div className="social-ds__logos w-full mb-12">
         {tools.map((tool) => (
           <SpotlightCard key={tool.slug} tilt={0} className="social-ds__tile rounded-[1.6rem]">
-            <BrandLogo slug={tool.slug} color={tool.color} className="relative z-10 social-ds__tile-mark" />
+            <ToolMark tool={tool} className="relative z-10 social-ds__tile-mark" />
             <span className="relative z-10 social-ds__tile-name">{tool.name}</span>
           </SpotlightCard>
         ))}
@@ -1295,7 +1303,7 @@ const DevSetupSlide = ({ theme, slide }) => {
           <SpotlightCard key={tool.slug} tilt={0} className="social-box rounded-[2rem] text-left">
             <span className="lux-card__index social-box__index" aria-hidden="true">{String(offset + index + 1).padStart(2, '0')}</span>
             <span className="social-box__logo relative z-10" style={{ '--brand': tool.color || 'var(--lux-cyan)' }}>
-              <BrandLogo slug={tool.slug} color={tool.color} className="social-box__mark" />
+              <ToolMark tool={tool} className="social-box__mark" />
             </span>
             <div className="relative z-10">
               <h3 className="social-box__name font-bold text-white">{tool.name}</h3>
