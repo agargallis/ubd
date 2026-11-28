@@ -1,14 +1,14 @@
-// "Posts στο στυλ του site σου" — beginner-friendly guide to building Instagram posts
-// from a website's own UI (the method this repo uses). Same UI as the free-tools carousel,
+// "Posts στο στυλ του site σου" — beginner-friendly guide to building social posts (Instagram,
+// TikTok, LinkedIn, Facebook) from a website's own UI. Same UI as the free-tools carousel,
 // in its own palette (social-frame--violet).
 
 export const SITE_POSTS_GUIDE = {
   cover: {
-    badge: 'Οδηγός',
+    badge: 'Αυτό δεν πρέπει να το χάσεις!',
     titleTop: 'Posts στο',
     titleAccent: 'στυλ',
     titleBottom: 'του site σου!',
-    intro: 'Πώς φτιάχνουμε posts με τον κώδικα και το design του ίδιου του site, βήμα βήμα.',
+    intro: 'Πώς φτιάχνουμε posts για Instagram, TikTok, LinkedIn & Facebook με τον κώδικα και το design του ίδιου του site, βήμα βήμα.',
     swipe: 'Σύρε για τα βήματα',
   },
   slides: [
@@ -16,11 +16,11 @@ export const SITE_POSTS_GUIDE = {
       id: 'setup',
       category: 'Βήμα 1 · Το στήσιμο',
       titlePrefix: 'Ξεκίνα από το',
-      titleAccent: 'site',
+      titleAccent: 'site!',
       items: [
         { icon: 'palette', name: 'Χρώματα & fonts', role: 'Παίρνεις τα ίδια tokens από το CSS του site: χρώματα, γραμματοσειρές, σκιές.' },
         { icon: 'component', name: 'Ίδια components', role: 'Κάρτες, κουμπιά και τίτλοι έρχονται κατευθείαν από τον κώδικα του site.' },
-        { icon: 'frame', name: 'Σταθερό πλαίσιο', role: 'Logo πάνω, στοιχεία κάτω, καμβάς 1080×1440 για το Instagram.' },
+        { icon: 'frame', name: 'Σταθερό πλαίσιο', role: 'Logo πάνω, στοιχεία κάτω, στη σωστή διάσταση για κάθε social.' },
         { icon: 'file', name: 'Κείμενα σε αρχεία', role: 'Υπηρεσίες, κριτικές και projects γίνονται import, όχι αντιγραφή.' },
       ],
     },
@@ -28,7 +28,7 @@ export const SITE_POSTS_GUIDE = {
       id: 'export',
       category: 'Βήμα 2 · Η παραγωγή',
       titlePrefix: 'Από τον κώδικα στο',
-      titleAccent: 'PNG',
+      titleAccent: 'PNG!',
       items: [
         { icon: 'preview', name: 'Live preview', role: 'Βλέπεις κάθε post στον browser και το διορθώνεις αμέσως.' },
         { icon: 'download', name: 'Export με 1 εντολή', role: 'Όλα τα posts βγαίνουν σε PNG υψηλής ανάλυσης μαζί.' },
@@ -38,11 +38,11 @@ export const SITE_POSTS_GUIDE = {
     },
   ],
   why: {
-    category: 'Γιατί αξίζει',
+    category: 'Γιατί αξίζει;',
     titlePrefix: 'Ένα design,',
     titleAccent: 'παντού!',
     items: [
-      { icon: 'badge', text: 'Το Instagram σου μοιάζει 100% με το site σου.' },
+      { icon: 'badge', text: 'Instagram, TikTok, LinkedIn & Facebook μοιάζουν 100% με το site σου.' },
       { icon: 'repeat', text: 'Νέο post σε λεπτά: αλλάζεις μόνο το κείμενο.' },
       { icon: 'layers', text: 'Αλλάζει κάτι στο site; Αλλάζουν και τα posts.' },
     ],
@@ -53,6 +53,6 @@ export const SITE_POSTS_GUIDE = {
       { slug: 'puppeteer', name: 'Puppeteer', color: null },
       { slug: 'claude', name: 'Claude Code', color: '#D97757' },
     ],
-    cta: 'Θες κι εσύ posts στο στυλ του site σου; Στείλε μας μήνυμα!',
+    cta: 'Θες κι εσύ social στο στυλ του site σου; Στείλε μας μήνυμα!',
   },
 };
