@@ -17,9 +17,10 @@ import { SHUTTERS } from './content/shutters';
 import { EXCUSES } from './content/excuses';
 import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import { DEV_SETUP } from './content/dev-setup';
+import { AI_MISTAKES } from './content/ai-mistakes';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1355,6 +1356,114 @@ const DevSetupClose = ({ theme }) => {
   );
 };
 
+/* ---------- «Τα λάθη όσων χτίζουν με AI» (violet palette, light only) ---------- */
+
+const AM_TOTAL = AI_MISTAKES.slides.length + 2;
+const AM_ICONS = {
+  admin: ShieldAlert, key: KeyRound, database: Database, bot: Bot, git: GitBranch,
+  prompt: MessageSquareWarning, mobile: Smartphone, wrench: Wrench, shield: ShieldCheck, brain: Brain,
+};
+const AmPill = () => (
+  <span className="social-badge mb-8">
+    <TriangleAlert className="h-7 w-7" />
+    {AI_MISTAKES.pill}
+  </span>
+);
+
+const AiMistakesCover = ({ theme }) => {
+  const c = AI_MISTAKES.cover;
+  const all = AI_MISTAKES.slides.flatMap((slide) => slide.items);
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={1} total={AM_TOTAL} />}>
+      <AmPill />
+      <h1 className="social-cover__title font-bold text-white luxury-heading text-center mb-8">
+        {c.titleTop}
+        <br />
+        <span className="lux-gold-text">{c.titleAccent}</span> {c.titleBottom}
+      </h1>
+      <p className="social-cover__intro text-gray-300 text-center mb-12">{c.intro}</p>
+      <div className="social-spg__chips w-full mb-12">
+        {all.map((item, index) => {
+          const Icon = AM_ICONS[item.icon];
+          return (
+            <span key={item.name} className="lux-pill social-spg__chip social-am__chip">
+              <span className="social-spg__chip-num relative z-10">{String(index + 1).padStart(2, '0')}</span>
+              <Icon className="relative z-10 h-7 w-7 text-primary" />
+              <span className="relative z-10">{item.name}</span>
+            </span>
+          );
+        })}
+      </div>
+      <span className="lux-btn lux-btn--primary social-cta social-cover__swipe">
+        <span className="lux-btn__glow" aria-hidden="true" />
+        <span className="relative z-10">{c.swipe}</span>
+        <ArrowRight className="relative z-10 h-9 w-9" />
+      </span>
+    </Frame>
+  );
+};
+
+const AiMistakesSlide = ({ theme, slide }) => {
+  const data = AI_MISTAKES.slides[slide];
+  const offset = AI_MISTAKES.slides.slice(0, slide).reduce((n, s) => n + s.items.length, 0);
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={AM_TOTAL} />}>
+      <AmPill />
+      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
+      <div className="social-grid w-full">
+        {data.items.map((item, index) => {
+          const Icon = AM_ICONS[item.icon];
+          return (
+            <SpotlightCard key={item.name} tilt={0} className="social-box social-am__box rounded-[2rem] text-left">
+              <span className="lux-card__index social-box__index" aria-hidden="true">{String(offset + index + 1).padStart(2, '0')}</span>
+              <span className="social-box__logo social-am__icon relative z-10">
+                <Icon className="social-box__mark" />
+              </span>
+              <div className="relative z-10">
+                <h3 className="social-box__name font-bold text-white">{item.name}</h3>
+                <p className="social-box__role text-gray-300">{item.problem}</p>
+              </div>
+              <p className="relative z-10 social-am__fix">
+                <CircleCheck className="h-6 w-6 flex-shrink-0" />
+                {item.fix}
+              </p>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+    </Frame>
+  );
+};
+
+const AiMistakesClose = ({ theme }) => {
+  const c = AI_MISTAKES.close;
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={AM_TOTAL} total={AM_TOTAL} />}>
+      <AmPill />
+      <SectionHeading prefix={c.titlePrefix} accent={c.titleAccent} className="mb-10" />
+      <div className="social-spg__why w-full mb-12">
+        {c.items.map((item) => {
+          const Icon = AM_ICONS[item.icon];
+          return (
+            <SpotlightCard key={item.text} tilt={0} className="social-spg__why-row rounded-[1.6rem] text-left">
+              <span className="lux-icon-orb social-spg__why-icon relative z-10">
+                <span className="lux-icon-orb__ring" aria-hidden="true" />
+                <Icon className="relative z-10 h-9 w-9 text-primary" />
+              </span>
+              <p className="relative z-10 social-spg__why-text font-bold text-white">{item.text}</p>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+      <span className="lux-btn lux-btn--primary social-cta social-spg__cta">
+        <span className="lux-btn__glow" aria-hidden="true" />
+        <MessageCircle className="relative z-10 h-9 w-9" />
+        <span className="relative z-10">{c.cta}</span>
+      </span>
+    </Frame>
+  );
+};
+
 /* ---------- Pinned reel covers (1080×1920, key content in the 3:4 grid crop) ---------- */
 
 const REEL_COVERS = [
@@ -1511,6 +1620,13 @@ export const POSTS = [
     render: (theme) => <DevSetupSlide theme={theme} slide={slide} />,
   })),
   { id: `dev-setup-${String(DEV_SETUP.slides.length + 2).padStart(2, '0')}-close`, theme: 'dark', render: (theme) => <DevSetupClose theme={theme} /> },
+  { id: 'ai-mistakes-01-cover', theme: 'light', render: (theme) => <AiMistakesCover theme={theme} /> },
+  ...AI_MISTAKES.slides.map((data, slide) => ({
+    id: `ai-mistakes-${String(slide + 2).padStart(2, '0')}-${data.id}`,
+    theme: 'light',
+    render: (theme) => <AiMistakesSlide theme={theme} slide={slide} />,
+  })),
+  { id: `ai-mistakes-${String(AI_MISTAKES.slides.length + 2).padStart(2, '0')}-close`, theme: 'light', render: (theme) => <AiMistakesClose theme={theme} /> },
   ...REEL_COVERS.map((cover, index) => ({
     id: `reel-cover-${index + 1}-${cover.id}`,
     theme: 'dark',
