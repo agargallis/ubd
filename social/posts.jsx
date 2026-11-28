@@ -16,9 +16,10 @@ import { NEW_BUSINESS } from './content/new-business';
 import { SHUTTERS } from './content/shutters';
 import { EXCUSES } from './content/excuses';
 import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
+import { DEV_SETUP } from './content/dev-setup';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -336,7 +337,7 @@ const BrandLogo = ({ slug, color, className = '' }) => {
   return (
     <svg
       viewBox={logo.viewBox}
-      className={`${className} ${logo.viewBox === '0 0 24 24' ? '' : 'brand-logo--outline'}`}
+      className={`${className} ${logo.viewBox === '0 0 48 48' ? 'brand-logo--outline' : ''}`}
       style={{ color: color || 'var(--lux-ink)' }}
       aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: logo.body }}
@@ -1246,6 +1247,106 @@ const GuideWhy = ({ theme }) => {
   );
 };
 
+/* ---------- «Ένα laptop αρκεί» — dev setup (violet palette, dark only) ---------- */
+
+const DS_TOTAL = DEV_SETUP.slides.length + 2;
+const DS_ICONS = { laptop: Laptop, wallet: Wallet, bot: Bot };
+
+const DevSetupCover = ({ theme }) => {
+  const c = DEV_SETUP.cover;
+  const tools = DEV_SETUP.slides.flatMap((slide) => slide.items);
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={1} total={DS_TOTAL} />}>
+      <span className="social-badge mb-10">
+        <Laptop className="h-7 w-7" />
+        {c.badge}
+      </span>
+      <h1 className="social-cover__title font-bold text-white luxury-heading text-center mb-8">
+        {c.titleTop} <span className="lux-gold-text">{c.titleAccent}</span>
+        <br />
+        {c.titleBottom}
+      </h1>
+      <p className="social-cover__intro text-gray-300 text-center mb-12">{c.intro}</p>
+      <div className="social-ds__logos w-full mb-12">
+        {tools.map((tool) => (
+          <SpotlightCard key={tool.slug} tilt={0} className="social-ds__tile rounded-[1.6rem]">
+            <BrandLogo slug={tool.slug} color={tool.color} className="relative z-10 social-ds__tile-mark" />
+            <span className="relative z-10 social-ds__tile-name">{tool.name}</span>
+          </SpotlightCard>
+        ))}
+      </div>
+      <span className="lux-btn lux-btn--primary social-cta social-cover__swipe">
+        <span className="lux-btn__glow" aria-hidden="true" />
+        <span className="relative z-10">{c.swipe}</span>
+        <ArrowRight className="relative z-10 h-9 w-9" />
+      </span>
+    </Frame>
+  );
+};
+
+const DevSetupSlide = ({ theme, slide }) => {
+  const data = DEV_SETUP.slides[slide];
+  const offset = DEV_SETUP.slides.slice(0, slide).reduce((n, s) => n + s.items.length, 0);
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={DS_TOTAL} />}>
+      <span className="social-badge mb-7">
+        <Sparkles className="h-7 w-7" />
+        {data.category}
+      </span>
+      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
+      <div className="social-grid w-full">
+        {data.items.map((tool, index) => (
+          <SpotlightCard key={tool.slug} tilt={0} className="social-box rounded-[2rem] text-left">
+            <span className="lux-card__index social-box__index" aria-hidden="true">{String(offset + index + 1).padStart(2, '0')}</span>
+            <span className="social-box__logo relative z-10" style={{ '--brand': tool.color || 'var(--lux-cyan)' }}>
+              <BrandLogo slug={tool.slug} color={tool.color} className="social-box__mark" />
+            </span>
+            <div className="relative z-10">
+              <h3 className="social-box__name font-bold text-white">{tool.name}</h3>
+              <p className="social-box__role text-gray-300">{tool.role}</p>
+            </div>
+          </SpotlightCard>
+        ))}
+      </div>
+    </Frame>
+  );
+};
+
+const DevSetupClose = ({ theme }) => {
+  const c = DEV_SETUP.close;
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={DS_TOTAL} total={DS_TOTAL} />}>
+      <span className="social-badge mb-7">
+        <Sparkles className="h-7 w-7" />
+        {c.category}
+      </span>
+      <SectionHeading prefix={c.titlePrefix} accent={c.titleAccent} className="mb-10" />
+      <div className="social-spg__why w-full mb-9">
+        {c.items.map((item) => {
+          const Icon = DS_ICONS[item.icon];
+          return (
+            <SpotlightCard key={item.text} tilt={0} className="social-spg__why-row rounded-[1.6rem] text-left">
+              <span className="lux-icon-orb social-spg__why-icon relative z-10">
+                <span className="lux-icon-orb__ring" aria-hidden="true" />
+                <Icon className="relative z-10 h-9 w-9 text-primary" />
+              </span>
+              <p className="relative z-10 social-spg__why-text font-bold text-white">{item.text}</p>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+      <p className="social-ds__punch font-bold luxury-heading mb-9">
+        <span className="lux-gold-text">{c.punch}</span>
+      </p>
+      <span className="lux-btn lux-btn--primary social-cta social-spg__cta">
+        <span className="lux-btn__glow" aria-hidden="true" />
+        <MessageCircle className="relative z-10 h-9 w-9" />
+        <span className="relative z-10">{c.cta}</span>
+      </span>
+    </Frame>
+  );
+};
+
 /* ---------- Pinned reel covers (1080×1920, key content in the 3:4 grid crop) ---------- */
 
 const REEL_COVERS = [
@@ -1395,6 +1496,13 @@ export const POSTS = [
     render: (theme) => <GuideSteps theme={theme} slide={slide} />,
   })),
   { id: `site-posts-guide-${String(SITE_POSTS_GUIDE.slides.length + 2).padStart(2, '0')}-why`, theme: 'dark', render: (theme) => <GuideWhy theme={theme} /> },
+  { id: 'dev-setup-01-cover', theme: 'dark', render: (theme) => <DevSetupCover theme={theme} /> },
+  ...DEV_SETUP.slides.map((data, slide) => ({
+    id: `dev-setup-${String(slide + 2).padStart(2, '0')}-${data.id}`,
+    theme: 'dark',
+    render: (theme) => <DevSetupSlide theme={theme} slide={slide} />,
+  })),
+  { id: `dev-setup-${String(DEV_SETUP.slides.length + 2).padStart(2, '0')}-close`, theme: 'dark', render: (theme) => <DevSetupClose theme={theme} /> },
   ...REEL_COVERS.map((cover, index) => ({
     id: `reel-cover-${index + 1}-${cover.id}`,
     theme: 'dark',
