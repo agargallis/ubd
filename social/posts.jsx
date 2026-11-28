@@ -18,7 +18,7 @@ import { EXCUSES } from './content/excuses';
 import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1128,7 +1128,7 @@ const ExcusesCta = ({ theme }) => {
 /* ---------- Guide: posts in the style of your site (free-tools UI, violet palette) ---------- */
 
 const SPG_ICONS = {
-  palette: Palette, component: Component, frame: FrameIcon, file: FileCode,
+  palette: Palette, component: Component, frame: FrameIcon, file: FileCode, guide: ScrollText,
   preview: MonitorPlay, download: Download, theme: SunMoon, bot: Bot,
   badge: BadgeCheck, repeat: Repeat, layers: Layers,
 };

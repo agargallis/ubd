@@ -21,7 +21,7 @@ export const SITE_POSTS_GUIDE = {
         { icon: 'palette', name: 'Χρώματα & fonts', role: 'Παίρνεις τα ίδια tokens από το CSS του site: χρώματα, γραμματοσειρές, σκιές.' },
         { icon: 'component', name: 'Ίδια components', role: 'Κάρτες, κουμπιά και τίτλοι έρχονται κατευθείαν από τον κώδικα του site.' },
         { icon: 'frame', name: 'Σταθερό πλαίσιο', role: 'Logo πάνω, στοιχεία κάτω, στη σωστή διάσταση για κάθε social.' },
-        { icon: 'file', name: 'Κείμενα σε αρχεία', role: 'Υπηρεσίες, κριτικές και projects γίνονται import, όχι αντιγραφή.' },
+        { icon: 'guide', name: 'Αρχείο-οδηγός', role: 'Οι κανόνες του design σε ένα αρχείο, που τους ακολουθεί και ο AI βοηθός σε κάθε νέο post.' },
       ],
     },
     {
