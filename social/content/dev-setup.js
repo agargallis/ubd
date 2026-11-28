@@ -6,8 +6,8 @@ export const DEV_SETUP = {
     badge: 'Ένα laptop αρκεί!',
     titleTop: 'Το setup για να',
     titleAccent: 'χτίσεις',
-    titleBottom: 'ό,τι θες',
-    intro: 'Λίγα, δωρεάν εργαλεία. Με αυτά χτίζεις sites, apps και αυτοματισμούς, ακόμα κι αν δεν είσαι (ακόμα) προγραμματιστής.',
+    titleBottom: 'ό,τι θες!',
+    intro: 'Λίγα, δωρεάν εργαλεία και σωστό υπόβαθρο. Με αυτά χτίζεις sites, apps και αυτοματισμούς, χωρίς να βασίζεσαι μόνο σε έναν AI βοηθό.',
     swipe: 'Σύρε για το setup',
   },
   slides: [
@@ -20,7 +20,6 @@ export const DEV_SETUP = {
         { slug: 'vscode', name: 'VS Code', role: 'Ο δωρεάν editor όπου γράφεις, τρέχεις και βλέπεις τα πάντα.', color: null },
         { slug: 'claude', name: 'Claude Code', role: 'Extension: AI που διαβάζει το project σου και χτίζει μαζί σου.', color: '#D97757' },
         { slug: 'openai', name: 'Codex', role: 'Extension: ο AI βοηθός της OpenAI, για κώδικα και διορθώσεις.', color: '#ffffff' },
-        { slug: 'prettier', name: 'Prettier & ESLint', role: 'Extensions: καθαρός κώδικας και λάθη που φαίνονται πριν τρέξει.', color: '#F7B93E' },
       ],
     },
     {
@@ -39,14 +38,14 @@ export const DEV_SETUP = {
   close: {
     category: 'Το συμπέρασμα',
     titlePrefix: 'Δεν χρειάζεσαι',
-    titleAccent: 'ακριβό PC',
+    titleAccent: 'ακριβό PC…',
     titleSuffix: '',
     items: [
       { icon: 'laptop', text: 'Ένα απλό laptop, Windows, Mac ή Linux.' },
       { icon: 'wallet', text: 'Όλα τα παραπάνω ξεκινάνε δωρεάν.' },
-      { icon: 'bot', text: 'Ο AI βοηθός γεμίζει ό,τι δεν ξέρεις ακόμα.' },
+      { icon: 'brain', text: 'Χρειάζεσαι όμως υπόβαθρο: το AI βοηθάει, δεν χτίζει για σένα.' },
     ],
-    punch: 'Το μόνο που χρειάζεσαι είναι μια ιδέα!',
+    punch: 'Υπόβαθρο, εργαλεία και μια ιδέα!',
     cta: 'Έχεις ιδέα αλλά όχι χρόνο; Στείλε μας μήνυμα!',
   },
 };

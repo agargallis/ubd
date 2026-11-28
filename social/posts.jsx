@@ -19,7 +19,7 @@ import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import { DEV_SETUP } from './content/dev-setup';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1250,7 +1250,7 @@ const GuideWhy = ({ theme }) => {
 /* ---------- «Ένα laptop αρκεί» — dev setup (violet palette, dark only) ---------- */
 
 const DS_TOTAL = DEV_SETUP.slides.length + 2;
-const DS_ICONS = { laptop: Laptop, wallet: Wallet, bot: Bot };
+const DS_ICONS = { laptop: Laptop, wallet: Wallet, bot: Bot, brain: Brain };
 
 const DevSetupCover = ({ theme }) => {
   const c = DEV_SETUP.cover;
@@ -1289,12 +1289,8 @@ const DevSetupSlide = ({ theme, slide }) => {
   const offset = DEV_SETUP.slides.slice(0, slide).reduce((n, s) => n + s.items.length, 0);
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={DS_TOTAL} />}>
-      <span className="social-badge mb-7">
-        <Sparkles className="h-7 w-7" />
-        {data.category}
-      </span>
-      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
-      <div className="social-grid w-full">
+      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-12" />
+      <div className="social-grid social-ds__grid w-full">
         {data.items.map((tool, index) => (
           <SpotlightCard key={tool.slug} tilt={0} className="social-box rounded-[2rem] text-left">
             <span className="lux-card__index social-box__index" aria-hidden="true">{String(offset + index + 1).padStart(2, '0')}</span>
@@ -1316,10 +1312,6 @@ const DevSetupClose = ({ theme }) => {
   const c = DEV_SETUP.close;
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={DS_TOTAL} total={DS_TOTAL} />}>
-      <span className="social-badge mb-7">
-        <Sparkles className="h-7 w-7" />
-        {c.category}
-      </span>
       <SectionHeading prefix={c.titlePrefix} accent={c.titleAccent} className="mb-10" />
       <div className="social-spg__why w-full mb-9">
         {c.items.map((item) => {

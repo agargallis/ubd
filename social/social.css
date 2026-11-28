@@ -2568,3 +2568,8 @@ img.social-box__mark {
 .social-ds__tile-mark { width: 4.4rem; height: 4.4rem; }
 .social-ds__tile-name { font-size: 1.4rem; line-height: 1.15; color: var(--lux-ink); }
 .social-ds__punch { font-size: 3.6rem; line-height: 1.15; text-align: center; }
+
+/* Dev setup v2: odd last box spans the row; cover tiles centred */
+.social-ds__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.social-ds__logos { display: flex; flex-wrap: wrap; justify-content: center; }
+.social-ds__logos > * { width: calc((100% - 3 * 1.1rem) / 4); }
