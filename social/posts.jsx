@@ -15,9 +15,10 @@ import { CLIENTS_EXCLUDE, CLIENT_STEPS, CLIENTS_COPY } from './content/clients-w
 import { NEW_BUSINESS } from './content/new-business';
 import { SHUTTERS } from './content/shutters';
 import { EXCUSES } from './content/excuses';
+import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -38,8 +39,8 @@ const LOGO_FILTER = {
 
 /* ---------- Shared frame ---------- */
 
-const Frame = ({ theme, children, footer, corner }) => (
-  <div className="social-frame">
+const Frame = ({ theme, children, footer, corner, variant }) => (
+  <div className={`social-frame ${variant ? `social-frame--${variant}` : ''}`}>
     <div className="social-frame__bg" aria-hidden="true">
       <div className="lux-hero__grid" />
       <div className="lux-aurora">
@@ -1124,6 +1125,127 @@ const ExcusesCta = ({ theme }) => {
   );
 };
 
+/* ---------- Guide: posts in the style of your site (free-tools UI, violet palette) ---------- */
+
+const SPG_ICONS = {
+  palette: Palette, component: Component, frame: FrameIcon, file: FileCode,
+  preview: MonitorPlay, download: Download, theme: SunMoon, bot: Bot,
+  badge: BadgeCheck, repeat: Repeat, layers: Layers,
+};
+const SPG_TOTAL = SITE_POSTS_GUIDE.slides.length + 2;
+const SPG_VARIANT = 'violet';
+
+const GuideCover = ({ theme }) => {
+  const c = SITE_POSTS_GUIDE.cover;
+  const steps = SITE_POSTS_GUIDE.slides.flatMap((slide) => slide.items);
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={1} total={SPG_TOTAL} />}>
+      <span className="social-badge mb-10">
+        <Sparkles className="h-7 w-7" />
+        {c.badge}
+      </span>
+      <h1 className="social-cover__title font-bold text-white luxury-heading text-center mb-8">
+        {c.titleTop} <span className="lux-gold-text">{c.titleAccent}</span>
+        <br />
+        {c.titleBottom}
+      </h1>
+      <p className="social-cover__intro text-gray-300 text-center mb-12">{c.intro}</p>
+      <div className="social-spg__chips w-full mb-12">
+        {steps.map((step, index) => {
+          const Icon = SPG_ICONS[step.icon];
+          return (
+            <span key={step.name} className="lux-pill social-spg__chip">
+              <span className="social-spg__chip-num relative z-10">{String(index + 1).padStart(2, '0')}</span>
+              <Icon className="relative z-10 h-7 w-7 text-primary" />
+              <span className="relative z-10">{step.name}</span>
+            </span>
+          );
+        })}
+      </div>
+      <span className="lux-btn lux-btn--primary social-cta social-cover__swipe">
+        <span className="lux-btn__glow" aria-hidden="true" />
+        <span className="relative z-10">{c.swipe}</span>
+        <ArrowRight className="relative z-10 h-9 w-9" />
+      </span>
+    </Frame>
+  );
+};
+
+const GuideSteps = ({ theme, slide }) => {
+  const data = SITE_POSTS_GUIDE.slides[slide];
+  const offset = SITE_POSTS_GUIDE.slides.slice(0, slide).reduce((n, s) => n + s.items.length, 0);
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={SPG_TOTAL} />}>
+      <span className="social-badge mb-7">
+        <Sparkles className="h-7 w-7" />
+        {data.category}
+      </span>
+      <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
+      <div className="social-grid w-full">
+        {data.items.map((item, index) => {
+          const Icon = SPG_ICONS[item.icon];
+          return (
+            <SpotlightCard key={item.name} tilt={0} className="social-box rounded-[2rem] text-left">
+              <span className="lux-card__index social-box__index" aria-hidden="true">{String(offset + index + 1).padStart(2, '0')}</span>
+              <span className="social-box__logo relative z-10" style={{ '--brand': 'var(--lux-cyan)' }}>
+                <Icon className="social-box__mark text-primary" />
+              </span>
+              <div className="relative z-10">
+                <h3 className="social-box__name font-bold text-white">{item.name}</h3>
+                <p className="social-box__role text-gray-300">{item.role}</p>
+              </div>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+    </Frame>
+  );
+};
+
+const GuideWhy = ({ theme }) => {
+  const w = SITE_POSTS_GUIDE.why;
+  return (
+    <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={SPG_TOTAL} total={SPG_TOTAL} />}>
+      <span className="social-badge mb-7">
+        <Sparkles className="h-7 w-7" />
+        {w.category}
+      </span>
+      <SectionHeading prefix={w.titlePrefix} accent={w.titleAccent} className="mb-10" />
+      <div className="social-spg__why w-full mb-9">
+        {w.items.map((item) => {
+          const Icon = SPG_ICONS[item.icon];
+          return (
+            <SpotlightCard key={item.text} tilt={0} className="social-spg__why-row rounded-[1.6rem] text-left">
+              <span className="lux-icon-orb social-spg__why-icon relative z-10">
+                <span className="lux-icon-orb__ring" aria-hidden="true" />
+                <Icon className="relative z-10 h-9 w-9 text-primary" />
+              </span>
+              <p className="relative z-10 social-spg__why-text font-bold text-white">{item.text}</p>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+      <div className="social-bonus w-full mb-9">
+        <span className="social-bonus__label">Stack</span>
+        <span className="lux-divider social-bonus__rule" />
+        <div className="flex gap-3">
+          {w.stack.map((tool) => (
+            <span key={tool.slug} className="lux-pill social-bonus__pill">
+              <BrandLogo slug={tool.slug} color={tool.color} className="social-bonus__mark relative z-10" />
+              <span className="relative z-10">{tool.name}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <span className="lux-btn lux-btn--primary social-cta social-spg__cta">
+        <span className="lux-btn__glow" aria-hidden="true" />
+        <MessageCircle className="relative z-10 h-9 w-9" />
+        <span className="relative z-10">{w.cta}</span>
+      </span>
+    </Frame>
+  );
+};
+
 /* ---------- Pinned reel covers (1080×1920, key content in the 3:4 grid crop) ---------- */
 
 const REEL_COVERS = [
@@ -1266,6 +1388,13 @@ export const POSTS = [
     render: (theme) => <NewBusinessSteps theme={theme} slide={slide} />,
   })),
   { id: `new-business-${String(NEW_BUSINESS.stepSlides.length + 2).padStart(2, '0')}-cta`, theme: 'light', render: (theme) => <NewBusinessCta theme={theme} /> },
+  { id: 'site-posts-guide-01-cover', theme: 'dark', render: (theme) => <GuideCover theme={theme} /> },
+  ...SITE_POSTS_GUIDE.slides.map((data, slide) => ({
+    id: `site-posts-guide-${String(slide + 2).padStart(2, '0')}-${data.id}`,
+    theme: 'dark',
+    render: (theme) => <GuideSteps theme={theme} slide={slide} />,
+  })),
+  { id: `site-posts-guide-${String(SITE_POSTS_GUIDE.slides.length + 2).padStart(2, '0')}-why`, theme: 'dark', render: (theme) => <GuideWhy theme={theme} /> },
   ...REEL_COVERS.map((cover, index) => ({
     id: `reel-cover-${index + 1}-${cover.id}`,
     theme: 'dark',
