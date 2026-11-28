@@ -1,18 +1,19 @@
-// "Τα λάθη όσων χτίζουν με AI" — third post of the violet triad (light only).
+// "Τα λάθη της τυφλής χρήσης AI" — third post of the violet triad (light only).
 // Each mistake has a one-line fix. No stats, only practices.
 
 export const AI_MISTAKES = {
-  pill: 'Πρόσεξε!',
   cover: {
-    titleTop: 'Τα λάθη που κάνουν',
-    titleAccent: 'όσοι χτίζουν',
-    titleBottom: 'με AI',
-    intro: '…και πώς να τα αποφύγεις! Γιατί ένα site που δουλεύει δεν σημαίνει ότι είναι και ασφαλές.',
+    pill: 'Όλοι χρησιμοποιούμε AI!',
+    titleTop: 'Τα λάθη της',
+    titleAccent: 'τυφλής',
+    titleBottom: 'χρήσης AI',
+    intro: 'Το λάθος δεν είναι ότι χρησιμοποιείς AI, αλλά να το εμπιστεύεσαι χωρίς να καταλαβαίνεις τι χτίζει. Δες τα και απόφυγέ τα!',
     swipe: 'Σύρε για τα λάθη',
   },
   slides: [
     {
       id: 'security',
+      pill: 'Το AI δεν σου το λέει…',
       titlePrefix: 'Η',
       titleAccent: 'ασφάλεια!',
       items: [
@@ -24,6 +25,7 @@ export const AI_MISTAKES = {
     },
     {
       id: 'workflow',
+      pill: 'Κι όμως, γίνεται συχνά!',
       titlePrefix: 'Δουλειά &',
       titleAccent: 'αποτέλεσμα…',
       items: [
@@ -35,6 +37,7 @@ export const AI_MISTAKES = {
     },
   ],
   close: {
+    pill: 'Η λύση!',
     titlePrefix: 'Χτισμένο',
     titleAccent: 'σωστά!',
     items: [

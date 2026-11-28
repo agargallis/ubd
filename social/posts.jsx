@@ -1363,10 +1363,10 @@ const AM_ICONS = {
   admin: ShieldAlert, key: KeyRound, database: Database, bot: Bot, git: GitBranch,
   prompt: MessageSquareWarning, mobile: Smartphone, wrench: Wrench, shield: ShieldCheck, brain: Brain,
 };
-const AmPill = () => (
+const AmPill = ({ text }) => (
   <span className="social-badge mb-8">
     <TriangleAlert className="h-7 w-7" />
-    {AI_MISTAKES.pill}
+    {text}
   </span>
 );
 
@@ -1375,7 +1375,7 @@ const AiMistakesCover = ({ theme }) => {
   const all = AI_MISTAKES.slides.flatMap((slide) => slide.items);
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={1} total={AM_TOTAL} />}>
-      <AmPill />
+      <AmPill text={c.pill} />
       <h1 className="social-cover__title font-bold text-white luxury-heading text-center mb-8">
         {c.titleTop}
         <br />
@@ -1408,7 +1408,7 @@ const AiMistakesSlide = ({ theme, slide }) => {
   const offset = AI_MISTAKES.slides.slice(0, slide).reduce((n, s) => n + s.items.length, 0);
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={AM_TOTAL} />}>
-      <AmPill />
+      <AmPill text={data.pill} />
       <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
       <div className="social-grid w-full">
         {data.items.map((item, index) => {
@@ -1439,7 +1439,7 @@ const AiMistakesClose = ({ theme }) => {
   const c = AI_MISTAKES.close;
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={AM_TOTAL} total={AM_TOTAL} />}>
-      <AmPill />
+      <AmPill text={c.pill} />
       <SectionHeading prefix={c.titlePrefix} accent={c.titleAccent} className="mb-10" />
       <div className="social-spg__why w-full mb-12">
         {c.items.map((item) => {
