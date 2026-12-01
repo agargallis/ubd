@@ -1488,8 +1488,6 @@ const PulseLine = ({ status }) => {
 };
 
 const PulseFrame = ({ status, kicker, children, last }) => {
-  const s = PULSE_STATUS[status];
-  const Icon = s.icon;
   return (
     <div className={`social-frame social-pulse is-${status}`}>
       <div className="social-pulse__bg" aria-hidden="true">
@@ -1500,11 +1498,6 @@ const PulseFrame = ({ status, kicker, children, last }) => {
 
       <header className="social-pulse__top">
         <img src={LOGO_URL} alt="UBD" className="social-frame__logo" style={{ filter: LOGO_FILTER.dark }} />
-        <span className="social-pulse__status">
-          <span className="social-pulse__dot" />
-          <Icon className="h-7 w-7" />
-          {s.label}
-        </span>
       </header>
 
       <main className="social-pulse__body">

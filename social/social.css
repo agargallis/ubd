@@ -2713,3 +2713,16 @@ img.social-box__mark {
   font-size: 2rem; font-weight: 700; color: #04130c; background: var(--pulse);
   box-shadow: 0 20px 50px -18px var(--pulse);
 }
+
+/* Pulse v2: UBD light blue for the live state, blue-tinted background */
+.social-pulse {
+  --pulse: #5fd4f0;
+  --pulse-soft: rgba(95, 212, 240, .16);
+  background: radial-gradient(110% 70% at 80% 0%, #0d2a3a 0%, #08141d 40%, #05090d 100%);
+  color: #ecf8fd;
+}
+.social-pulse__brand { border-color: rgba(95, 212, 240, .3); }
+.social-pulse__step { border-color: rgba(95, 212, 240, .25); }
+.social-pulse__code { background: #0a121a; border-color: rgba(95, 212, 240, .25); }
+.social-pulse__code code { color: #dff6fd; }
+.social-pulse__swipe, .social-pulse__cta { color: #041820; }
