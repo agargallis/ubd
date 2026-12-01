@@ -2595,3 +2595,121 @@ img.social-box__mark {
 .social-am__box .social-box__name { font-size: 2rem; }
 .social-am__box .social-box__role { font-size: 1.36rem; }
 .social-am__fix { padding-top: .8rem; font-size: 1.38rem; }
+
+/* ---------- «Pulse» triad frame ---------- */
+.social-pulse {
+  --pulse: #3ecf8e;
+  --pulse-soft: rgba(62, 207, 142, .16);
+  padding: 60px 84px 56px;
+  background: radial-gradient(110% 70% at 80% 0%, #0f2a22 0%, #0a1412 40%, #060909 100%);
+  color: #ecfdf5;
+}
+.social-pulse.is-paused { --pulse: #f5b84a; --pulse-soft: rgba(245, 184, 74, .16); }
+.social-pulse.is-down { --pulse: #f87171; --pulse-soft: rgba(248, 113, 113, .16); }
+
+.social-pulse__bg { position: absolute; inset: 0; z-index: -1; }
+.social-pulse__glow {
+  position: absolute; right: -200px; top: -200px; width: 900px; height: 900px; border-radius: 9999px;
+  background: radial-gradient(circle, var(--pulse-soft) 0%, transparent 65%);
+}
+.social-pulse__dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(236, 253, 245, .09) 1.4px, transparent 1.6px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+.social-pulse .lux-grain { position: absolute; }
+
+.social-pulse__top { display: flex; align-items: center; justify-content: space-between; height: 96px; }
+.social-pulse__status {
+  display: inline-flex; align-items: center; gap: .8rem;
+  padding: .9rem 1.6rem; border-radius: 9999px;
+  font-size: 1.6rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--pulse); background: rgba(255, 255, 255, .04); border: 1.5px solid var(--pulse-soft);
+}
+.social-pulse__dot {
+  width: 1.1rem; height: 1.1rem; border-radius: 9999px; background: var(--pulse);
+  box-shadow: 0 0 0 6px var(--pulse-soft);
+}
+
+.social-pulse__body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.social-pulse__kicker {
+  margin-bottom: 2.2rem; padding: .5rem 1.2rem; border-radius: .6rem;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1.6rem; letter-spacing: .04em; color: var(--pulse); background: var(--pulse-soft);
+}
+.social-pulse__brand {
+  display: inline-flex; width: 9rem; height: 9rem; margin-bottom: 3rem; align-items: center; justify-content: center;
+  border-radius: 2.2rem; background: rgba(255, 255, 255, .04); border: 1px solid rgba(62, 207, 142, .3);
+}
+.social-pulse__brand-mark { width: 5rem; height: 5rem; }
+.social-pulse__mega { font-size: 8.4rem; line-height: 1.02; margin-bottom: 3rem; color: #fff; }
+.social-pulse__h2 { font-size: 6rem; line-height: 1.08; margin-bottom: 3.4rem; color: #fff; }
+.social-pulse__accent { color: var(--pulse); text-shadow: 0 0 40px var(--pulse-soft); }
+.social-pulse__lead { font-size: 2.3rem; line-height: 1.45; max-width: 860px; color: rgba(236, 253, 245, .72); }
+
+.social-pulse__line { width: 100%; height: 120px; margin-bottom: 1.4rem; }
+.social-pulse__line path { stroke: var(--pulse); filter: drop-shadow(0 0 10px var(--pulse)); }
+.social-pulse__line circle { fill: var(--pulse); filter: drop-shadow(0 0 12px var(--pulse)); }
+.social-pulse.is-paused .social-pulse__line path { stroke-dasharray: none; }
+
+.social-pulse__bottom {
+  display: flex; align-items: center; justify-content: space-between; min-height: 56px;
+  font-size: 1.6rem; letter-spacing: .06em; color: rgba(236, 253, 245, .7);
+}
+.social-pulse__swipe {
+  display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.5rem; border-radius: 9999px;
+  font-weight: 700; color: #04130c; background: var(--pulse);
+}
+
+.social-pulse__console {
+  display: flex; flex-direction: column; gap: 1.1rem; margin-bottom: 3rem;
+  padding: 2rem 2.4rem; border-radius: 1.8rem;
+  background: rgba(0, 0, 0, .35); border: 1px solid rgba(248, 113, 113, .3);
+}
+.social-pulse__row {
+  display: flex; align-items: center; gap: 1.2rem;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 2.2rem; color: #fecaca;
+}
+.social-pulse__row svg { color: #f87171; }
+
+.social-pulse__flow { display: flex; align-items: stretch; gap: 1rem; margin-bottom: 2.6rem; }
+.social-pulse__step {
+  flex: 1; display: flex; flex-direction: column; gap: .7rem;
+  padding: 2rem 1.8rem; border-radius: 1.8rem;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(62, 207, 142, .25);
+}
+.social-pulse__step-icon {
+  display: inline-flex; width: 5.4rem; height: 5.4rem; align-items: center; justify-content: center;
+  border-radius: 1.3rem; color: var(--pulse); background: var(--pulse-soft);
+}
+.social-pulse__step-label { font-size: 2.1rem; color: #fff; }
+.social-pulse__step-text { font-size: 1.5rem; line-height: 1.35; color: rgba(236, 253, 245, .7); }
+.social-pulse__arrow { align-self: center; width: 2.6rem; height: 2.6rem; flex-shrink: 0; color: var(--pulse); }
+
+.social-pulse__code {
+  margin: 0; padding: 0 0 2rem; border-radius: 1.6rem; overflow: hidden;
+  background: #0b1210; border: 1px solid rgba(62, 207, 142, .25);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 2rem; line-height: 1.6;
+}
+.social-pulse__code-bar {
+  display: flex; align-items: center; gap: .6rem; padding: 1rem 1.6rem; margin-bottom: 1.4rem;
+  background: rgba(255, 255, 255, .04); border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.social-pulse__code-bar i { width: 1rem; height: 1rem; border-radius: 9999px; background: rgba(255, 255, 255, .2); }
+.social-pulse__code-bar b { margin-left: 1rem; font-size: 1.4rem; font-weight: 400; color: rgba(236, 253, 245, .55); }
+.social-pulse__code code { display: block; padding: 0 2rem; color: #d1fae5; white-space: pre; }
+.social-pulse__code .c { color: rgba(236, 253, 245, .45); }
+.social-pulse__code .k { color: var(--pulse); font-weight: 700; }
+
+.social-pulse__uptime {
+  display: inline-flex; align-items: center; gap: 1.2rem; margin-bottom: 2.4rem;
+  font-size: 7rem; font-weight: 700; line-height: 1; color: var(--pulse); text-shadow: 0 0 40px var(--pulse-soft);
+}
+.social-pulse__cta {
+  display: inline-flex; align-items: center; gap: 1rem; margin-top: 3.4rem;
+  padding: 1.6rem 2.6rem; border-radius: 9999px;
+  font-size: 2rem; font-weight: 700; color: #04130c; background: var(--pulse);
+  box-shadow: 0 20px 50px -18px var(--pulse);
+}

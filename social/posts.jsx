@@ -18,9 +18,10 @@ import { EXCUSES } from './content/excuses';
 import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import { DEV_SETUP } from './content/dev-setup';
 import { AI_MISTAKES } from './content/ai-mistakes';
+import { KEEP_ALIVE } from './content/keep-alive';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck, HeartPulse, Activity, CircleX, CirclePause } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1464,6 +1465,163 @@ const AiMistakesClose = ({ theme }) => {
   );
 };
 
+/* ---------- «Pulse» triad: status-dashboard frame (no counter) ---------- */
+
+const PULSE_STATUS = {
+  live: { label: 'Online', icon: CircleCheck },
+  paused: { label: 'Paused', icon: CirclePause },
+  down: { label: 'Error', icon: CircleX },
+};
+
+// Heartbeat line across the slide: alive, flat (paused) or broken (down).
+const PulseLine = ({ status }) => {
+  const alive = 'M0 60 L210 60 L240 60 L262 18 L290 104 L318 32 L340 60 L560 60 L590 60 L612 18 L640 104 L668 32 L690 60 L912 60';
+  const paused = 'M0 60 L210 60 L240 60 L262 18 L290 104 L318 32 L340 60 L912 60';
+  const down = 'M0 60 L210 60 L240 60 L262 18 L290 104 L318 32 L340 60 L420 60 M470 60 L520 60 M570 60 L912 60';
+  const d = status === 'live' ? alive : status === 'paused' ? paused : down;
+  return (
+    <svg className={`social-pulse__line is-${status}`} viewBox="0 0 912 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      {status === 'live' && <circle cx="912" cy="60" r="9" />}
+    </svg>
+  );
+};
+
+const PulseFrame = ({ status, kicker, children, last }) => {
+  const s = PULSE_STATUS[status];
+  const Icon = s.icon;
+  return (
+    <div className={`social-frame social-pulse is-${status}`}>
+      <div className="social-pulse__bg" aria-hidden="true">
+        <span className="social-pulse__glow" />
+        <span className="social-pulse__dots" />
+      </div>
+      <div className="lux-grain" aria-hidden="true" />
+
+      <header className="social-pulse__top">
+        <img src={LOGO_URL} alt="UBD" className="social-frame__logo" style={{ filter: LOGO_FILTER.dark }} />
+        <span className="social-pulse__status">
+          <span className="social-pulse__dot" />
+          <Icon className="h-7 w-7" />
+          {s.label}
+        </span>
+      </header>
+
+      <main className="social-pulse__body">
+        <span className="social-pulse__kicker">{kicker}</span>
+        {children}
+      </main>
+
+      <PulseLine status={status} />
+      <footer className="social-pulse__bottom">
+        <span>@ubd.gr</span>
+        {last ? <span>ubd.gr</span> : (
+          <span className="social-pulse__swipe">Σύρε <ArrowRight className="h-7 w-7" /></span>
+        )}
+      </footer>
+    </div>
+  );
+};
+
+const PULSE_ICONS = { clock: Clock, db: Database, pulse: Activity };
+
+const KeepAliveHook = () => {
+  const h = KEEP_ALIVE.hook;
+  return (
+    <PulseFrame status={h.status} kicker={h.kicker}>
+      <span className="social-pulse__brand">
+        <BrandLogo slug="supabase" color="#3ECF8E" className="social-pulse__brand-mark" />
+      </span>
+      <h1 className="social-pulse__mega font-bold luxury-heading">
+        {h.titleTop}
+        <br />
+        <span className="social-pulse__accent">{h.titleAccent}</span>
+      </h1>
+      <p className="social-pulse__lead">{h.text}</p>
+    </PulseFrame>
+  );
+};
+
+const KeepAliveProblem = () => {
+  const p = KEEP_ALIVE.problem;
+  return (
+    <PulseFrame status={p.status} kicker={p.kicker}>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {p.titlePrefix} <span className="social-pulse__accent">{p.titleAccent}</span>
+        <br />
+        {p.titleSuffix}
+      </h2>
+      <div className="social-pulse__console w-full">
+        {p.items.map((item) => (
+          <div key={item} className="social-pulse__row is-error">
+            <CircleX className="h-8 w-8 flex-shrink-0" />
+            <span>{item}</span>
+          </div>
+        ))}
+      </div>
+      <p className="social-pulse__lead">{p.note}</p>
+    </PulseFrame>
+  );
+};
+
+const KeepAliveFix = () => {
+  const f = KEEP_ALIVE.fix;
+  return (
+    <PulseFrame status={f.status} kicker={f.kicker}>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {f.titlePrefix} <span className="social-pulse__accent">{f.titleAccent}</span> {f.titleSuffix}
+      </h2>
+      <div className="social-pulse__flow w-full">
+        {f.steps.map((step, index) => {
+          const Icon = PULSE_ICONS[step.icon];
+          return (
+            <React.Fragment key={step.label}>
+              <div className="social-pulse__step">
+                <span className="social-pulse__step-icon"><Icon className="h-10 w-10" /></span>
+                <span className="social-pulse__step-label font-bold">{step.label}</span>
+                <span className="social-pulse__step-text">{step.text}</span>
+              </div>
+              {index < f.steps.length - 1 && <ArrowRight className="social-pulse__arrow" />}
+            </React.Fragment>
+          );
+        })}
+      </div>
+      <pre className="social-pulse__code w-full">
+        <span className="social-pulse__code-bar"><i /><i /><i /><b>keep-alive.sql</b></span>
+        {f.code.map((line, index) => (
+          <code key={index}>
+            {line.c && <span className="c">{line.c}</span>}
+            {line.k && <span className="k">{line.k}</span>}
+            {line.t && <span>{line.t}</span>}
+          </code>
+        ))}
+      </pre>
+    </PulseFrame>
+  );
+};
+
+const KeepAliveClose = () => {
+  const c = KEEP_ALIVE.close;
+  return (
+    <PulseFrame status={c.status} kicker={c.kicker} last>
+      <span className="social-pulse__uptime">
+        <HeartPulse className="h-12 w-12" />
+        24/7
+      </span>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {c.titlePrefix}
+        <br />
+        <span className="social-pulse__accent">{c.titleAccent}</span>
+      </h2>
+      <p className="social-pulse__lead">{c.text}</p>
+      <span className="social-pulse__cta">
+        <MessageCircle className="h-9 w-9" />
+        {c.cta}
+      </span>
+    </PulseFrame>
+  );
+};
+
 /* ---------- Pinned reel covers (1080×1920, key content in the 3:4 grid crop) ---------- */
 
 const REEL_COVERS = [
@@ -1627,6 +1785,10 @@ export const POSTS = [
     render: (theme) => <AiMistakesSlide theme={theme} slide={slide} />,
   })),
   { id: `ai-mistakes-${String(AI_MISTAKES.slides.length + 2).padStart(2, '0')}-close`, theme: 'light', render: (theme) => <AiMistakesClose theme={theme} /> },
+  { id: 'keep-alive-1-hook', theme: 'dark', render: () => <KeepAliveHook /> },
+  { id: 'keep-alive-2-problem', theme: 'dark', render: () => <KeepAliveProblem /> },
+  { id: 'keep-alive-3-fix', theme: 'dark', render: () => <KeepAliveFix /> },
+  { id: 'keep-alive-4-close', theme: 'dark', render: () => <KeepAliveClose /> },
   ...REEL_COVERS.map((cover, index) => ({
     id: `reel-cover-${index + 1}-${cover.id}`,
     theme: 'dark',
