@@ -19,6 +19,7 @@ import { SITE_POSTS_GUIDE } from './content/site-posts-guide';
 import { DEV_SETUP } from './content/dev-setup';
 import { AI_MISTAKES } from './content/ai-mistakes';
 import { KEEP_ALIVE } from './content/keep-alive';
+import { LEVERAGING_AI } from './content/leveraging-ai';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
 import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck, HeartPulse, Activity, CircleX, CirclePause } from 'lucide-react';
@@ -1487,9 +1488,9 @@ const PulseLine = ({ status }) => {
   );
 };
 
-const PulseFrame = ({ status, kicker, children, last }) => {
+const PulseFrame = ({ status, kicker, children, last, light }) => {
   return (
-    <div className={`social-frame social-pulse is-${status}`}>
+    <div className={`social-frame social-pulse is-${status} ${light ? 'is-light' : ''}`}>
       <div className="social-pulse__bg" aria-hidden="true">
         <span className="social-pulse__glow" />
         <span className="social-pulse__dots" />
@@ -1497,7 +1498,7 @@ const PulseFrame = ({ status, kicker, children, last }) => {
       <div className="lux-grain" aria-hidden="true" />
 
       <header className="social-pulse__top">
-        <img src={LOGO_URL} alt="UBD" className="social-frame__logo" style={{ filter: LOGO_FILTER.dark }} />
+        <img src={LOGO_URL} alt="UBD" className="social-frame__logo" style={{ filter: LOGO_FILTER[light ? 'light' : 'dark'] }} />
       </header>
 
       <main className="social-pulse__body">
@@ -1601,6 +1602,101 @@ const KeepAliveClose = () => {
         <HeartPulse className="h-12 w-12" />
         24/7
       </span>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {c.titlePrefix}
+        <br />
+        <span className="social-pulse__accent">{c.titleAccent}</span>
+      </h2>
+      <p className="social-pulse__lead">{c.text}</p>
+      <span className="social-pulse__cta">
+        <MessageCircle className="h-9 w-9" />
+        {c.cta}
+      </span>
+    </PulseFrame>
+  );
+};
+
+/* ---------- «Leveraging AI» (pulse frame, light) ---------- */
+
+const LA_ICONS = { brain: Brain, bot: Bot, rocket: Rocket };
+
+const LeverageHook = () => {
+  const h = LEVERAGING_AI.hook;
+  return (
+    <PulseFrame status="live" kicker={h.kicker} light>
+      <h1 className="social-pulse__mega social-la__mega font-bold luxury-heading">
+        {h.titleTop}
+        <br />
+        <span className="social-pulse__accent">{h.titleAccent}</span>
+      </h1>
+      <p className="social-pulse__lead">{h.text}</p>
+    </PulseFrame>
+  );
+};
+
+const LeverageMeaning = () => {
+  const m = LEVERAGING_AI.meaning;
+  return (
+    <PulseFrame status="live" kicker={m.kicker} light>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {m.titlePrefix} <span className="social-pulse__accent">{m.titleAccent}</span>
+      </h2>
+      <div className="social-la__lever" aria-hidden="true">
+        <span className="social-la__beam" />
+        <span className="social-la__fulcrum" />
+        <span className="social-la__weight">AI</span>
+      </div>
+      <p className="social-pulse__lead mb-10">{m.text}</p>
+      <div className="social-la__formula">
+        {m.formula.map((part, index) => {
+          const Icon = LA_ICONS[part.icon];
+          return (
+            <React.Fragment key={part.label}>
+              <span className={`social-la__chip ${index === m.formula.length - 1 ? 'is-result' : ''}`}>
+                <Icon className="h-8 w-8" />
+                {part.label}
+              </span>
+              {index < m.formula.length - 1 && <span className="social-la__op">{index === 0 ? '+' : '='}</span>}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </PulseFrame>
+  );
+};
+
+const LeverageCompare = () => {
+  const c = LEVERAGING_AI.compare;
+  const Col = ({ data, good }) => (
+    <div className={`social-la__col ${good ? 'is-good' : ''}`}>
+      <span className="social-la__col-label font-bold">{data.label}</span>
+      <ul>
+        {data.items.map((item) => (
+          <li key={item}>
+            {good ? <CircleCheck className="h-8 w-8 flex-shrink-0" /> : <CircleX className="h-8 w-8 flex-shrink-0" />}
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <PulseFrame status="live" kicker={c.kicker} light>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {c.titlePrefix} <span className="social-pulse__accent">{c.titleAccent}</span>
+      </h2>
+      <div className="social-la__cols w-full">
+        <Col data={c.use} />
+        <Col data={c.leverage} good />
+      </div>
+    </PulseFrame>
+  );
+};
+
+const LeverageClose = () => {
+  const c = LEVERAGING_AI.close;
+  return (
+    <PulseFrame status="live" kicker={c.kicker} light last>
       <h2 className="social-pulse__h2 font-bold luxury-heading">
         {c.titlePrefix}
         <br />
@@ -1782,6 +1878,10 @@ export const POSTS = [
   { id: 'keep-alive-2-problem', theme: 'dark', render: () => <KeepAliveProblem /> },
   { id: 'keep-alive-3-fix', theme: 'dark', render: () => <KeepAliveFix /> },
   { id: 'keep-alive-4-close', theme: 'dark', render: () => <KeepAliveClose /> },
+  { id: 'leveraging-ai-1-hook', theme: 'light', render: () => <LeverageHook /> },
+  { id: 'leveraging-ai-2-meaning', theme: 'light', render: () => <LeverageMeaning /> },
+  { id: 'leveraging-ai-3-compare', theme: 'light', render: () => <LeverageCompare /> },
+  { id: 'leveraging-ai-4-close', theme: 'light', render: () => <LeverageClose /> },
   ...REEL_COVERS.map((cover, index) => ({
     id: `reel-cover-${index + 1}-${cover.id}`,
     theme: 'dark',
