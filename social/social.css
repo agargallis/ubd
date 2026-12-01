@@ -2729,3 +2729,20 @@ img.social-box__mark {
 
 /* Pulse: centred logo */
 .social-pulse__top { justify-content: center; }
+
+/* Pulse v3: everything centred */
+.social-pulse__body { align-items: center; text-align: center; }
+.social-pulse__lead { margin-left: auto; margin-right: auto; }
+.social-pulse__brand { margin-left: auto; margin-right: auto; }
+.social-pulse__console { align-items: center; max-width: 820px; }
+.social-pulse__row { justify-content: center; }
+.social-pulse__step { align-items: center; text-align: center; }
+.social-pulse__code { text-align: left; }
+.social-pulse__uptime { justify-content: center; }
+.social-pulse__cta { margin-left: auto; margin-right: auto; }
+.social-pulse__mega { font-size: 8rem; }
+.social-pulse__body { padding-top: 2.4rem; }
+.social-pulse__h2 { font-size: 5.4rem; margin-bottom: 3rem; }
+.social-pulse__flow { margin-bottom: 2rem; }
+.social-pulse__step { padding: 1.7rem 1.5rem; }
+.social-pulse__code { font-size: 1.8rem; }
