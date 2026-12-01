@@ -2808,3 +2808,37 @@ img.social-box__mark {
 .social-la__col li svg { color: #f87171; margin-top: .2rem; }
 .social-la__col.is-good li { color: #fff; }
 .social-la__col.is-good li svg { color: #5fd4f0; }
+
+/* Real cron */
+.social-rc__clock {
+  display: inline-flex; width: 12rem; height: 12rem; margin-bottom: 3rem; align-items: center; justify-content: center;
+  border-radius: 9999px; color: var(--pulse); background: var(--pulse-soft);
+  box-shadow: 0 0 0 14px rgba(95, 212, 240, .06), 0 0 80px -10px var(--pulse);
+}
+.social-rc__title { font-size: 5.8rem; }
+.social-rc__cron { display: flex; gap: 1.2rem; margin-bottom: 3rem; }
+.social-rc__field {
+  display: flex; min-width: 13.5rem; flex-direction: column; align-items: center; gap: .8rem;
+  padding: 2rem 1.4rem; border-radius: 1.8rem; background: #0a121a; border: 1px solid rgba(95, 212, 240, .25);
+}
+.social-rc__value { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 5.6rem; font-weight: 700; line-height: 1; color: var(--pulse); }
+.social-rc__label { font-size: 1.6rem; color: rgba(236, 248, 253, .7); }
+.social-rc__meaning { font-size: 2.4rem; line-height: 1.4; color: #fff; max-width: 860px; }
+.social-rc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.social-rc__use { padding: 2.4rem 2rem; gap: .9rem; }
+.social-rc__use .social-pulse__step-label { font-size: 2.3rem; }
+.social-rc__use .social-pulse__step-text { font-size: 1.7rem; }
+.social-rc__proof {
+  display: inline-flex; align-items: center; gap: 1.4rem; margin-bottom: 3rem; padding: 1rem 2.2rem 1rem 1rem;
+  border-radius: 9999px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(95, 212, 240, .3);
+  text-align: left;
+}
+.social-rc__proof img { width: 6rem; height: 6rem; border-radius: 9999px; object-fit: cover; background: #fff; }
+.social-rc__proof span { display: flex; flex-direction: column; font-size: 1.6rem; color: rgba(236, 248, 253, .7); }
+.social-rc__proof b { font-size: 2.2rem; color: #fff; }
+.social-rc__cron { gap: 1rem; max-width: 100%; }
+.social-rc__field { min-width: 0; flex: 1; padding: 1.8rem 1rem; }
+.social-rc__value { font-size: 4.6rem; }
+.social-rc__label { font-size: 1.45rem; white-space: nowrap; }
+.social-rc__cron { width: 100%; }
+.social-rc__title { font-size: 5.2rem; }

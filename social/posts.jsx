@@ -20,9 +20,10 @@ import { DEV_SETUP } from './content/dev-setup';
 import { AI_MISTAKES } from './content/ai-mistakes';
 import { KEEP_ALIVE } from './content/keep-alive';
 import { LEVERAGING_AI } from './content/leveraging-ai';
+import { REAL_CRON } from './content/real-cron';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck, HeartPulse, Activity, CircleX, CirclePause } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck, HeartPulse, Activity, CircleX, CirclePause, RefreshCw } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1711,6 +1712,96 @@ const LeverageClose = () => {
   );
 };
 
+/* ---------- «Real cron» automation (pulse frame, dark) ---------- */
+
+const RC_ICONS = { refresh: RefreshCw, mail: Mail, db: Database, pulse: Activity };
+
+const CronHook = () => {
+  const h = REAL_CRON.hook;
+  return (
+    <PulseFrame status="live" kicker={h.kicker}>
+      <span className="social-rc__clock"><Clock className="h-24 w-24" /></span>
+      <h1 className="social-pulse__h2 social-rc__title font-bold luxury-heading">
+        {h.titleTop}
+        <br />
+        <span className="social-pulse__accent">{h.titleAccent}</span>
+      </h1>
+      <p className="social-pulse__lead">{h.text}</p>
+    </PulseFrame>
+  );
+};
+
+const CronWhat = () => {
+  const w = REAL_CRON.what;
+  return (
+    <PulseFrame status="live" kicker={w.kicker}>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {w.titlePrefix} <span className="social-pulse__accent">{w.titleAccent}</span>
+        <br />
+        {w.titleSuffix}
+      </h2>
+      <div className="social-rc__cron">
+        {w.schedule.map((part, index) => (
+          <div key={index} className="social-rc__field">
+            <span className="social-rc__value">{part.v}</span>
+            <span className="social-rc__label">{part.l}</span>
+          </div>
+        ))}
+      </div>
+      <p className="social-rc__meaning font-bold">{w.meaning}</p>
+    </PulseFrame>
+  );
+};
+
+const CronUses = () => {
+  const u = REAL_CRON.uses;
+  return (
+    <PulseFrame status="live" kicker={u.kicker}>
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {u.titlePrefix} <span className="social-pulse__accent">{u.titleAccent}</span>
+      </h2>
+      <div className="social-rc__grid w-full">
+        {u.items.map((item) => {
+          const Icon = RC_ICONS[item.icon];
+          return (
+            <div key={item.name} className="social-pulse__step social-rc__use">
+              <span className="social-pulse__step-icon"><Icon className="h-10 w-10" /></span>
+              <span className="social-pulse__step-label font-bold">{item.name}</span>
+              <span className="social-pulse__step-text">{item.text}</span>
+            </div>
+          );
+        })}
+      </div>
+    </PulseFrame>
+  );
+};
+
+const CronClose = () => {
+  const c = REAL_CRON.close;
+  const project = PROJECTS.find((item) => item.title === c.project);
+  const domain = (project?.imageLink || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return (
+    <PulseFrame status="live" kicker={c.kicker} last>
+      {project && (
+        <span className="social-rc__proof">
+          <img src={project.image} alt={project.alt} />
+          <span><b>{project.title}</b>{domain}</span>
+        </span>
+      )}
+      <h2 className="social-pulse__h2 font-bold luxury-heading">
+        {c.titlePrefix}
+        <br />
+        <span className="social-pulse__accent">{c.titleAccent}</span>
+      </h2>
+      <p className="social-pulse__lead">{c.text}</p>
+      <span className="social-pulse__cta">
+        <MessageCircle className="h-9 w-9" />
+        {c.cta}
+      </span>
+    </PulseFrame>
+  );
+};
+
 /* ---------- Pinned reel covers (1080×1920, key content in the 3:4 grid crop) ---------- */
 
 const REEL_COVERS = [
@@ -1882,6 +1973,10 @@ export const POSTS = [
   { id: 'leveraging-ai-2-meaning', theme: 'light', render: () => <LeverageMeaning /> },
   { id: 'leveraging-ai-3-compare', theme: 'light', render: () => <LeverageCompare /> },
   { id: 'leveraging-ai-4-close', theme: 'light', render: () => <LeverageClose /> },
+  { id: 'real-cron-1-hook', theme: 'dark', render: () => <CronHook /> },
+  { id: 'real-cron-2-what', theme: 'dark', render: () => <CronWhat /> },
+  { id: 'real-cron-3-uses', theme: 'dark', render: () => <CronUses /> },
+  { id: 'real-cron-4-close', theme: 'dark', render: () => <CronClose /> },
   ...REEL_COVERS.map((cover, index) => ({
     id: `reel-cover-${index + 1}-${cover.id}`,
     theme: 'dark',
