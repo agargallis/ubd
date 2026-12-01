@@ -12,7 +12,7 @@ export const KEEP_ALIVE = {
   },
   problem: {
     status: 'down',
-    kicker: 'Τι βλέπει ο πελάτης',
+    kicker: 'Τι βλέπει ο πελάτης;',
     titlePrefix: 'Το site',
     titleAccent: 'ανοίγει…',
     titleSuffix: 'αλλά δεν δουλεύει!',
@@ -25,7 +25,7 @@ export const KEEP_ALIVE = {
   },
   fix: {
     status: 'live',
-    kicker: 'Η λύση',
+    kicker: 'Η λύση!',
     titlePrefix: 'Ένα μικρό',
     titleAccent: 'ping',
     titleSuffix: 'κάθε μέρα!',
@@ -42,7 +42,7 @@ export const KEEP_ALIVE = {
   },
   close: {
     status: 'live',
-    kicker: 'Σε κάθε project μας',
+    kicker: 'Σε κάθε project μας!',
     titlePrefix: 'Τα συστήματά μας',
     titleAccent: 'δεν σταματάνε!',
     text: 'Κρατήσεις, admin και βάσεις δεδομένων μένουν ενεργά 24/7, χωρίς παύσεις και χωρίς εκπλήξεις.',

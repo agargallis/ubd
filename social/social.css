@@ -2726,3 +2726,6 @@ img.social-box__mark {
 .social-pulse__code { background: #0a121a; border-color: rgba(95, 212, 240, .25); }
 .social-pulse__code code { color: #dff6fd; }
 .social-pulse__swipe, .social-pulse__cta { color: #041820; }
+
+/* Pulse: centred logo */
+.social-pulse__top { justify-content: center; }
