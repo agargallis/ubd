@@ -188,6 +188,7 @@ export const PROJECTS = [
     imageLink: 'https://metakomizete.gr',
     links: [
       { icon: <Globe className="h-6 w-6" />, url: 'https://metakomizete.gr', label: 'Website Creation' },
+      { icon: <Search className="h-6 w-6" />, url: 'https://www.google.com/maps/search/?api=1&query=Leader%20Removals%2C%20%CE%A0%CF%8D%CF%81%CF%81%CE%B1%CF%82%2019%CE%91%2C%20%CE%9D%CE%AD%CE%BF%CF%82%20%CE%9A%CF%8C%CF%83%CE%BC%CE%BF%CF%82%2C%20%CE%91%CE%B8%CE%AE%CE%BD%CE%B1%20117%2045', label: 'Google Profile Optimization' },
     ],
   },
 ];
