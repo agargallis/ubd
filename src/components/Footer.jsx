@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { LUX_EASE } from '@/components/lux/Lux';
+import AppleEmoji from '@/components/AppleEmoji';
 import { Cookie, FileText, ShieldCheck } from 'lucide-react';
 
 const FOOTER_TRANSLATIONS = {
@@ -10,14 +11,14 @@ const FOOTER_TRANSLATIONS = {
     terms: 'Όροι Χρήσης',
     cookies: 'Πολιτική Cookies',
     rights: 'Με επιφύλαξη παντός δικαιώματος.',
-    builtWith: 'Φτιαγμένο με ❤️ για σύγχρονες επιχειρήσεις.',
+    builtWith: ['Φτιαγμένο με', 'για σύγχρονες επιχειρήσεις.'],
   },
   en: {
     privacyPolicy: 'Privacy Policy',
     terms: 'Terms of Use',
     cookies: 'Cookie Policy',
     rights: 'All rights reserved.',
-    builtWith: 'Built with ❤️ for modern businesses.',
+    builtWith: ['Built with', 'for modern businesses.'],
   },
 };
 
@@ -79,7 +80,7 @@ const Footer = ({ language }) => {
 
           <div className="relative z-10 flex flex-col items-center md:flex-row md:justify-between text-sm gap-2 md:gap-4">
             <p className="text-center md:text-left">&copy; {new Date().getFullYear()} UBD. {t.rights}</p>
-            <p className="text-center md:text-right">{t.builtWith}</p>
+            <p className="text-center md:text-right">{t.builtWith[0]} <AppleEmoji emoji="❤️" /> {t.builtWith[1]}</p>
           </div>
         </div>
       </div>
