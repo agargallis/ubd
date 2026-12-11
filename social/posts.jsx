@@ -6,6 +6,9 @@ import { SERVICES_TRANSLATIONS, SERVICE_META, ServiceCard } from '@/components/S
 import { TESTIMONIALS_TRANSLATIONS, TESTIMONIAL_META } from '@/components/Testimonials';
 import { PROJECTS } from '@/components/About';
 import { SERVICES_VOL_1, SERVICES_VOL_2, PURPOSE } from './content/pinned-reels';
+import leaderDesktop from './content/leader/desktop.jpg';
+import leaderMobile from './content/leader/mobile.jpg';
+import leaderDesktopDark from './content/leader/desktop-dark.jpg';
 
 const LANG = 'el';
 const LOGO_URL = 'https://i.imgur.com/I7mGxrV.png';
@@ -16,8 +19,8 @@ const LOGO_FILTER = {
 
 /* ---------- Shared frame ---------- */
 
-const Frame = ({ theme, children, footer, corner }) => (
-  <div className="social-frame">
+const Frame = ({ theme, children, footer, corner, story = false, className = '' }) => (
+  <div className={`social-frame${story ? ' social-frame--story' : ''} ${className}`}>
     <div className="social-frame__bg" aria-hidden="true">
       <div className="lux-hero__grid" />
       <div className="lux-aurora">
@@ -185,7 +188,7 @@ const TAGS = [
   { match: /google/i, label: 'Google', icon: Search },
 ];
 
-const NewProjectPost = ({ theme, project }) => {
+const NewProjectPost = ({ theme, project, mockup }) => {
   const tags = TAGS.filter((tag) => project.links.some((link) => tag.match.test(link.label)));
   const domain = (project.imageLink || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
 
@@ -214,9 +217,15 @@ const NewProjectPost = ({ theme, project }) => {
             <span className="social-mockup__dot bg-emerald-400" />
             <span className="social-mockup__url">{domain || '[PLACEHOLDER]'}</span>
           </div>
-          <div className="social-mockup__screen">
-            <span>[PLACEHOLDER] mockup</span>
-          </div>
+          {mockup ? (
+            <div className="social-mockup__screen social-mockup__screen--shot">
+              <img src={mockup} alt={`Το site ${domain}`} />
+            </div>
+          ) : (
+            <div className="social-mockup__screen">
+              <span>[PLACEHOLDER] mockup</span>
+            </div>
+          )}
         </SpotlightCard>
 
         <div className="flex flex-wrap justify-center gap-5">
@@ -228,6 +237,151 @@ const NewProjectPost = ({ theme, project }) => {
           ))}
         </div>
       </div>
+    </Frame>
+  );
+};
+
+/* ---------- New project story (9:16) ---------- */
+
+const NewProjectStory = ({ theme, project, screen, tagline }) => {
+  const domain = (project.imageLink || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+  return (
+    <Frame theme={theme} story>
+      <div className="flex flex-col items-center text-center">
+        <span className="social-badge mb-10">
+          <Sparkles className="h-7 w-7" />
+          Νέο project
+        </span>
+
+        <div className="mb-6 flex items-center gap-8">
+          <span className="lux-logo-ring social-project__ring">
+            <span className="lux-logo-ring__spin" aria-hidden="true" />
+            <img src={project.image} alt={project.alt} className="lux-logo-ring__img social-project__logo" />
+          </span>
+          <h2 className="text-[4.4rem] font-bold leading-[1.05] text-white text-left max-w-[560px]">
+            <span className="lux-gold-text">{project.title}</span>
+          </h2>
+        </div>
+
+        {tagline ? <p className="social-story__tagline text-gray-300 mb-12">{tagline}</p> : null}
+
+        <SpotlightCard tilt={0} className="social-phone mb-12">
+          <span className="social-phone__notch" aria-hidden="true" />
+          <img src={screen} alt={`Το site ${domain} σε κινητό`} className="social-phone__screen" />
+        </SpotlightCard>
+
+        <span className="lux-btn lux-btn--primary social-cta">
+          <span className="lux-btn__glow" aria-hidden="true" />
+          <span className="relative z-10">{domain}</span>
+          <ArrowUpRight className="relative z-10 h-9 w-9" />
+        </span>
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- Reel cards (9:16): opening and closing frames ---------- */
+
+const ReelCard = ({ theme, project, ending = false }) => {
+  const domain = (project.imageLink || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+  return (
+    <Frame theme={theme} story className={theme === 'light' ? 'social-frame--sky' : ''}>
+      <div className="flex flex-col items-center text-center">
+        {ending ? null : (
+          <span className="social-badge mb-14">
+            <Sparkles className="h-7 w-7" />
+            Νέο project
+          </span>
+        )}
+        <span className="lux-logo-ring social-reel__ring mb-12">
+          <span className="lux-logo-ring__spin" aria-hidden="true" />
+          <img src={project.image} alt={project.alt} className="lux-logo-ring__img social-reel__logo" />
+        </span>
+        <h2 className="social-reel__title font-bold leading-[1.05] text-white mb-10">
+          <span className="lux-gold-text">{project.title}</span>
+        </h2>
+        {ending ? (
+          <span className="lux-btn lux-btn--primary social-cta">
+            <span className="lux-btn__glow" aria-hidden="true" />
+            <span className="relative z-10">{domain}</span>
+            <ArrowUpRight className="relative z-10 h-9 w-9" />
+          </span>
+        ) : (
+          <p className="social-story__tagline text-gray-300">{domain}</p>
+        )}
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- Project cover: laptop + phone (same idea as the older project posts) ---------- */
+
+const Laptop = ({ src, alt }) => (
+  <div className="social-laptop">
+    <div className="social-laptop__lid">
+      <span className="social-laptop__notch" aria-hidden="true" />
+      <img src={src} alt={alt} className="social-laptop__screen" />
+    </div>
+    <div className="social-laptop__hinge" aria-hidden="true" />
+    <div className="social-laptop__base" aria-hidden="true">
+      <span className="social-laptop__thumb" />
+    </div>
+  </div>
+);
+
+const Phone = ({ src, alt, className = '' }) => (
+  <div className={`social-device-phone ${className}`}>
+    <span className="social-device-phone__island" aria-hidden="true" />
+    <img src={src} alt={alt} className="social-device-phone__screen" />
+  </div>
+);
+
+const ProjectCover = ({ theme, project, kind, desktop, mobile, story = false }) => {
+  const domain = (project.imageLink || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const [accent, ...rest] = kind.split(' ');
+
+  return (
+    <Frame theme={theme} story={story} className={`social-frame--sky${story ? ' social-cover--story' : ''}`}>
+      <div className="flex flex-col items-center text-center">
+        <h2 className="social-cover__title font-bold leading-[1.05] text-white mb-8">
+          <span className="lux-gold-text">{accent}</span> {rest.join(' ')}
+        </h2>
+        <span className="lux-logo-ring social-cover__ring mb-10">
+          <span className="lux-logo-ring__spin" aria-hidden="true" />
+          <img src={project.image} alt={project.alt} className="lux-logo-ring__img social-cover__logo" />
+        </span>
+        <div className="social-devices">
+          <Laptop src={desktop} alt={`Το site ${domain} σε υπολογιστή`} />
+          <Phone src={mobile} alt={`Το site ${domain} σε κινητό`} className="social-devices__phone" />
+        </div>
+        {story ? <p className="social-cover__domain font-bold mt-14">{domain}</p> : null}
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- Reel stage: a phone whose screen the live site video is laid onto ---------- */
+// The screen rectangle is fixed (see .social-stage__screen) so ffmpeg can overlay the capture.
+
+const PhoneStage = ({ theme, project }) => {
+  const domain = (project.imageLink || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return (
+    <Frame theme={theme} story className="social-frame--sky social-stage">
+      <div className="social-stage__head">
+        <span className="lux-logo-ring social-stage__ring">
+          <span className="lux-logo-ring__spin" aria-hidden="true" />
+          <img src={project.image} alt={project.alt} className="lux-logo-ring__img social-stage__logo" />
+        </span>
+        <h2 className="social-stage__title font-bold text-white">
+          <span className="lux-gold-text">{project.title}</span>
+        </h2>
+      </div>
+      <div className="social-stage__phone" aria-hidden="true">
+        <div className="social-stage__screen" />
+      </div>
+      <p className="social-stage__domain font-bold">{domain}</p>
     </Frame>
   );
 };
@@ -307,6 +461,7 @@ const PurposePost = ({ theme }) => (
 
 // PROJECTS is ordered oldest → newest (the site shows it reversed).
 const latestProject = PROJECTS[PROJECTS.length - 1];
+const leaderProject = PROJECTS.find((project) => project.title === 'Leader Removals');
 const projectFromQuery = () => {
   const raw = new URLSearchParams(window.location.search).get('project');
   const index = raw === null ? NaN : Number(raw);
@@ -326,6 +481,26 @@ export const POSTS = [
     render: (theme) => <TestimonialPost theme={theme} index={index} />,
   })),
   { id: 'new-project', theme: 'dark', render: (theme) => <NewProjectPost theme={theme} project={projectFromQuery()} /> },
+  { id: 'leader-post', theme: 'dark', render: (theme) => <NewProjectPost theme={theme} project={leaderProject} mockup={leaderDesktop} /> },
+  {
+    id: 'leader-story',
+    theme: 'dark',
+    render: (theme) => (
+      <NewProjectStory theme={theme} project={leaderProject} screen={leaderMobile} tagline="Νέο site με 3D φορτηγό και γερανό" />
+    ),
+  },
+  {
+    id: 'leader-cover',
+    theme: 'light',
+    render: (theme) => <ProjectCover theme={theme} project={leaderProject} kind="Removals Company" desktop={leaderDesktopDark} mobile={leaderMobile} />,
+  },
+  {
+    id: 'leader-reel-cover',
+    theme: 'light',
+    render: (theme) => <ProjectCover theme={theme} project={leaderProject} kind="Removals Company" desktop={leaderDesktopDark} mobile={leaderMobile} story />,
+  },
+  { id: 'leader-reel-stage', theme: 'light', render: (theme) => <PhoneStage theme={theme} project={leaderProject} /> },
+  { id: 'leader-reel-outro', theme: 'light', render: (theme) => <ReelCard theme={theme} project={leaderProject} ending /> },
   { id: 'pinned-1-services-vol-1', theme: 'light', render: (theme) => <ServicesListPost theme={theme} items={SERVICES_VOL_1} volume={1} /> },
   { id: 'pinned-2-services-vol-2', theme: 'light', render: (theme) => <ServicesListPost theme={theme} items={SERVICES_VOL_2} volume={2} /> },
   { id: 'pinned-3-purpose', theme: 'light', render: (theme) => <PurposePost theme={theme} /> },

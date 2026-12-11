@@ -245,6 +245,83 @@ body {
   opacity: 0.6;
 }
 
+.social-mockup__screen--shot {
+  opacity: 1;
+  padding: 0;
+  overflow: hidden;
+  border-style: solid;
+}
+
+.social-mockup__screen--shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Reel opening / closing cards */
+.social-reel__ring {
+  width: 17rem;
+  height: 17rem;
+}
+
+.social-reel__ring .lux-logo-ring__spin {
+  opacity: 1;
+}
+
+.social-reel__logo {
+  width: 15.4rem;
+  height: 15.4rem;
+  padding: 1.4rem;
+}
+
+.social-reel__title {
+  font-size: 6.4rem;
+}
+
+/* Story 9:16 (1080×1920) */
+.social-frame--story {
+  height: 1920px;
+  padding-top: 110px;
+  padding-bottom: 260px;
+}
+
+.social-story__tagline {
+  font-size: 2.2rem;
+  line-height: 1.35;
+}
+
+.social-phone {
+  position: relative;
+  width: 430px;
+  height: 860px;
+  padding: 16px;
+  border-radius: 64px;
+}
+
+.social-phone__notch {
+  position: absolute;
+  z-index: 4;
+  top: 30px;
+  left: 50%;
+  width: 120px;
+  height: 30px;
+  margin-left: -60px;
+  border-radius: 9999px;
+  background: #05080f;
+}
+
+.social-phone__screen {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 48px;
+  object-fit: cover;
+  object-position: top center;
+}
+
 .social-tag {
   padding: 0.9rem 1.8rem;
   font-size: 1.6rem;
@@ -333,4 +410,242 @@ body {
 
 .social-purpose__step .social-purpose__text {
   padding-right: 3.5rem;
+}
+
+/* ---------- Sky background (light blue, like the older project posts) ---------- */
+.social-frame--sky {
+  background-image: linear-gradient(
+    180deg,
+    hsl(var(--background)) 0%,
+    color-mix(in srgb, var(--lux-cyan) 14%, white) 45%,
+    color-mix(in srgb, var(--lux-cyan) 42%, white) 100%
+  );
+}
+
+/* Project cover */
+.social-cover__title {
+  font-size: 5.4rem;
+}
+
+.social-cover__ring {
+  width: 9.5rem;
+  height: 9.5rem;
+}
+
+.social-cover__ring .lux-logo-ring__spin,
+.social-stage__ring .lux-logo-ring__spin {
+  opacity: 1;
+}
+
+.social-cover__logo {
+  width: 8.4rem;
+  height: 8.4rem;
+  padding: 0.8rem;
+}
+
+.social-cover--story .social-cover__title {
+  font-size: 6.2rem;
+}
+
+.social-cover__domain {
+  font-size: 3rem;
+  letter-spacing: 0.04em;
+  color: var(--lux-ink);
+}
+
+.social-devices {
+  position: relative;
+  width: 900px;
+  height: 600px;
+}
+
+.social-laptop {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 860px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 34px 40px rgba(13, 34, 55, 0.32));
+}
+
+/* MacBook-style lid: thin black bezel, aluminium rim, camera notch, 16:10 panel */
+.social-laptop__lid {
+  position: relative;
+  width: 740px;
+  padding: 13px 13px 15px;
+  border-radius: 26px 26px 6px 6px;
+  background: #05070a;
+  box-shadow:
+    0 0 0 2.5px #aeb6bf,
+    0 0 0 3.5px #808992,
+    inset 0 0 0 1.5px #23282e;
+}
+
+.social-laptop__notch {
+  position: absolute;
+  z-index: 2;
+  top: 13px;
+  left: 50%;
+  width: 82px;
+  height: 14px;
+  margin-left: -41px;
+  border-radius: 0 0 9px 9px;
+  background: #05070a;
+}
+
+.social-laptop__notch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #2c3c52, #0b1018 70%);
+}
+
+.social-laptop__screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 13px 13px 2px 2px;
+}
+
+.social-laptop__hinge {
+  width: 700px;
+  height: 7px;
+  margin-top: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #2a2f35 0%, #6c747d 60%, #9aa2ab 100%);
+}
+
+/* Base: wider than the lid, brushed aluminium, front thumb notch */
+.social-laptop__base {
+  position: relative;
+  width: 860px;
+  height: 20px;
+  border-radius: 3px 3px 22px 22px / 3px 3px 16px 16px;
+  background: linear-gradient(180deg, #f2f5f8 0%, #d5dbe1 40%, #aab3bc 78%, #7f8891 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 3px rgba(40, 48, 58, 0.25);
+}
+
+.social-laptop__thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 130px;
+  height: 8px;
+  margin-left: -65px;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(180deg, #9ba4ad, #c9d0d7);
+  box-shadow: inset 0 1px 2px rgba(40, 48, 58, 0.35);
+}
+
+.social-device-phone {
+  position: relative;
+  padding: 12px;
+  border-radius: 46px;
+  background: #0b1624;
+  box-shadow: 0 30px 60px -24px rgba(13, 34, 55, 0.6);
+}
+
+.social-device-phone__island {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  left: 50%;
+  width: 70px;
+  height: 20px;
+  margin-left: -35px;
+  border-radius: 9999px;
+  background: #05080f;
+}
+
+.social-device-phone__screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 34px;
+}
+
+.social-devices__phone {
+  position: absolute;
+  right: -10px;
+  bottom: 0;
+  width: 240px;
+}
+
+/* ---------- Reel stage: phone with a fixed screen rect (x 250, y 400, 580 × 1255) ---------- */
+.social-stage {
+  padding-bottom: 60px;
+}
+
+.social-stage__head {
+  position: absolute;
+  top: 236px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+}
+
+.social-stage__ring {
+  width: 6.4rem;
+  height: 6.4rem;
+}
+
+.social-stage__logo {
+  width: 5.6rem;
+  height: 5.6rem;
+  padding: 0.5rem;
+}
+
+.social-stage__title {
+  font-size: 4.4rem;
+  line-height: 1;
+}
+
+.social-stage__phone {
+  position: absolute;
+  left: 226px;
+  top: 376px;
+  width: 628px;
+  height: 1303px;
+  border-radius: 92px;
+  background: #0b1624;
+  box-shadow: 0 40px 80px -30px rgba(13, 34, 55, 0.6), inset 0 0 0 2px #24364a;
+}
+
+.social-stage__screen {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 580px;
+  height: 1255px;
+  border-radius: 70px;
+  background: #e9f1f8;
+}
+
+.social-stage__domain {
+  position: absolute;
+  top: 1712px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 2.6rem;
+  letter-spacing: 0.06em;
+  color: var(--lux-ink);
+}
+
+.social-stage .social-frame__bottom {
+  display: none;
 }
