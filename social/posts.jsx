@@ -267,8 +267,10 @@ const NewProjectStory = ({ theme, project, screen, tagline }) => {
         {tagline ? <p className="social-story__tagline text-gray-300 mb-12">{tagline}</p> : null}
 
         <SpotlightCard tilt={0} className="social-phone mb-12">
-          <span className="social-phone__notch" aria-hidden="true" />
-          <img src={screen} alt={`Το site ${domain} σε κινητό`} className="social-phone__screen" />
+          <div className="social-phone__display">
+            <StatusBar />
+            <img src={screen} alt={`Το site ${domain} σε κινητό`} className="social-phone__screen" />
+          </div>
         </SpotlightCard>
 
         <span className="lux-btn lux-btn--primary social-cta">
@@ -331,10 +333,32 @@ const Laptop = ({ src, alt }) => (
   </div>
 );
 
+// iPhone status bar: time, Dynamic Island, signal, Wi-Fi, battery. The site starts below it.
+const StatusBar = () => (
+  <div className="social-status" aria-hidden="true">
+    <span className="social-status__time">9:41</span>
+    <span className="social-status__island" />
+    <svg className="social-status__icons" viewBox="0 0 66 12">
+      <rect x="0" y="8" width="3" height="4" rx="0.8" />
+      <rect x="4.5" y="6" width="3" height="6" rx="0.8" />
+      <rect x="9" y="3.5" width="3" height="8.5" rx="0.8" />
+      <rect x="13.5" y="1" width="3" height="11" rx="0.8" />
+      <path d="M28.5 11.2 l2.1-2.4 a3 3 0 0 0-4.2 0z" />
+      <path d="M24.9 7.2 a5.3 5.3 0 0 1 7.2 0 l1.2-1.4 a7.2 7.2 0 0 0-9.6 0z" />
+      <path d="M22.5 4.5 a8.8 8.8 0 0 1 12 0 l1.2-1.4 a10.7 10.7 0 0 0-14.4 0z" />
+      <rect x="40.5" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" strokeWidth="1.1" opacity="0.45" />
+      <rect x="42.2" y="2.7" width="17.6" height="6.6" rx="1.8" />
+      <path d="M63 4.2 v3.6 a1.6 1.6 0 0 0 0-3.6z" opacity="0.45" />
+    </svg>
+  </div>
+);
+
 const Phone = ({ src, alt, className = '' }) => (
   <div className={`social-device-phone ${className}`}>
-    <span className="social-device-phone__island" aria-hidden="true" />
-    <img src={src} alt={alt} className="social-device-phone__screen" />
+    <div className="social-device-phone__display">
+      <StatusBar />
+      <img src={src} alt={alt} className="social-device-phone__screen" />
+    </div>
   </div>
 );
 
