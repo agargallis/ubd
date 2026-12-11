@@ -589,14 +589,6 @@ body {
   container-type: size;
 }
 
-.social-status__time {
-  font-family: -apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
-  font-size: 3.6cqh;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
 .social-status__island {
   position: absolute;
   top: 1.3cqh;

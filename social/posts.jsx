@@ -333,10 +333,10 @@ const Laptop = ({ src, alt }) => (
   </div>
 );
 
-// iPhone status bar: time, Dynamic Island, signal, Wi-Fi, battery. The site starts below it.
+// iPhone status bar: Dynamic Island, signal, Wi-Fi, battery (no clock). The site starts below it.
 const StatusBar = () => (
   <div className="social-status" aria-hidden="true">
-    <span className="social-status__time">9:41</span>
+    <span />
     <span className="social-status__island" />
     <svg className="social-status__icons" viewBox="0 0 66 12">
       <rect x="0" y="8" width="3" height="4" rx="0.8" />
