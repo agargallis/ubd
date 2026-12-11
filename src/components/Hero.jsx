@@ -248,7 +248,7 @@ const Hero = ({ language }) => {
         >
           <Magnetic strength={0.35}>
             <a
-              href="https://koulis80.gr"
+              href="https://metakomizete.gr"
               target="_blank"
               rel="noopener noreferrer"
               className="lux-btn lux-btn--primary lux-btn--lg"

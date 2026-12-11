@@ -181,6 +181,15 @@ export const PROJECTS = [
       { icon: <Search className="h-6 w-6" />, url: 'https://www.google.com/maps/search/?api=1&query=Koulis%201980%2C%20Leof.%20Salaminos%20292%2C%20Salamina%20189%2000', label: 'Google Profile Optimization' },
     ],
   },
+  {
+    title: 'Leader Removals',
+    image: '/leader-removals.webp',
+    alt: 'Λογότυπο της εταιρείας μετακομίσεων Leader Removals',
+    imageLink: 'https://metakomizete.gr',
+    links: [
+      { icon: <Globe className="h-6 w-6" />, url: 'https://metakomizete.gr', label: 'Website Creation' },
+    ],
+  },
 ];
   
 export const ABOUT_TRANSLATIONS = {
