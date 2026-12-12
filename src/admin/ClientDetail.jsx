@@ -4,7 +4,7 @@ import Section, { Logo } from './Section';
 import { CLIENT_STATUS, labelOf } from './sections';
 import { date } from './format';
 
-const RELATED = ['services', 'payments', 'domains', 'links', 'accounts', 'calls'];
+const RELATED = ['payments', 'services', 'domains', 'links', 'accounts', 'calls'];
 
 // Everything about one client on one page.
 const ClientDetail = ({ client, clients, onBack, onEdit, refreshKey }) => {

@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  LayoutDashboard, Users, Repeat, TrendingUp, Globe, KeyRound, Server, TrendingDown, PhoneCall, Lightbulb, LogOut, Loader2,
+  LayoutDashboard, Users, FolderKey, TrendingDown, PhoneCall, LogOut, Loader2,
 } from 'lucide-react';
 import { db, isConfigured, ADMIN_ROLE } from './client';
 import Login from './Login';
 import Overview from './Overview';
 import Section from './Section';
 import ClientDetail from './ClientDetail';
+import Clients from './Clients';
 import RecordForm from './RecordForm';
 import { SECTIONS } from './sections';
 import './admin.css';
@@ -14,15 +15,14 @@ import './admin.css';
 const NAV = [
   { key: 'overview', label: 'Επισκόπηση', icon: LayoutDashboard },
   { key: 'clients', label: 'Πελάτες', icon: Users },
-  { key: 'services', label: 'Ανανεώσεις', icon: Repeat },
-  { key: 'payments', label: 'Έσοδα', icon: TrendingUp },
-  { key: 'domains', label: 'Domains', icon: Globe },
-  { key: 'links', label: 'Admin links', icon: KeyRound },
-  { key: 'accounts', label: 'Λογαριασμοί', icon: Server },
+  { key: 'mine', label: 'Τα δικά μου', icon: FolderKey },
   { key: 'expenses', label: 'Έξοδα', icon: TrendingDown },
-  { key: 'calls', label: 'Τηλέφωνα', icon: PhoneCall },
-  { key: 'ideas', label: 'Ιδέες', icon: Lightbulb },
+  { key: 'todo', label: 'Τηλέφωνα και Ιδέες', icon: PhoneCall },
 ];
+
+// My own projects (not a client's): links, domains and accounts with no client.
+const MINE = ['links', 'domains', 'accounts'];
+const NO_CLIENT = { client_id: null };
 
 const useAdminSession = () => {
   const [state, setState] = useState('loading');
@@ -107,6 +107,25 @@ const Shell = () => {
           </>
         ) : client ? (
           <ClientDetail client={client} clients={clients} onBack={() => setClient(null)} onEdit={setEditing} refreshKey={refreshKey} />
+        ) : view === 'clients' ? (
+          <Clients clients={clients} onOpenClient={openClient} onEdit={setEditing} refreshKey={refreshKey} />
+        ) : view === 'mine' ? (
+          <>
+            <h1 className="adm-title">Τα δικά μου</h1>
+            <p className="adm-muted adm-lead">Ό,τι δεν ανήκει σε πελάτη: τα projects μου, τα domains και οι λογαριασμοί τους.</p>
+            <div className="adm-stack">
+              {MINE.map((table) => (
+                <div key={table} className="lux-card adm-panel">
+                  <Section table={table} filter={NO_CLIENT} compact clients={clients} onEdit={setEditing} refreshKey={refreshKey} />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : view === 'todo' ? (
+          <div className="adm-stack adm-stack--wide">
+            <Section table="calls" clients={clients} onEdit={setEditing} refreshKey={refreshKey} />
+            <Section table="ideas" clients={clients} onEdit={setEditing} refreshKey={refreshKey} />
+          </div>
         ) : (
           <Section table={view} clients={clients} onOpenClient={openClient} onEdit={setEditing} refreshKey={refreshKey} />
         )}

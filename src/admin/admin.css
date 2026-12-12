@@ -352,3 +352,30 @@ h2.adm-named .adm-logo { width: 3rem; height: 3rem; }
   color: var(--lux-ink) !important;
   border-color: var(--lux-surface-border) !important;
 }
+
+/* Client cards */
+.adm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.adm-ccard {
+  position: relative; display: flex; flex-direction: column; gap: 1rem; padding: 1.2rem 1.3rem;
+  border-radius: 1.4rem; text-align: left; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+}
+.adm-ccard:hover { transform: translateY(-2px); }
+.adm-ccard:focus-visible { outline: 2px solid var(--lux-cyan); outline-offset: 2px; }
+.adm-ccard__head { display: flex; align-items: center; gap: 0.8rem; padding-right: 4.5rem; }
+.adm-ccard__head .adm-logo { width: 2.75rem; height: 2.75rem; }
+.adm-ccard__head strong { display: block; font-size: 1.02rem; line-height: 1.25; }
+.adm-ccard__head small { display: block; font-size: 0.8rem; color: rgba(13, 34, 55, 0.55); }
+.adm-ccard__facts { display: grid; gap: 0.55rem; margin: 0; padding-top: 0.9rem; border-top: 1px solid var(--lux-surface-border); }
+.adm-ccard__facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.adm-ccard__facts dt { font-size: 0.8rem; color: rgba(13, 34, 55, 0.55); }
+.adm-ccard__facts dd { margin: 0; font-size: 0.9rem; font-weight: 600; text-align: right; }
+.adm-ccard__facts .adm-due small { display: block; font-weight: 400; }
+.adm-ccard__admin {
+  position: absolute; top: 1.2rem; right: 1.2rem; display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.3rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  color: #0097b2; background: rgba(0, 151, 178, 0.08); border: 1px solid rgba(0, 151, 178, 0.2);
+}
+.adm-ccard__admin:hover { background: rgba(0, 151, 178, 0.15); }
+.adm-lead { margin: -0.6rem 0 1.4rem; }
+.adm-stack { display: grid; gap: 1rem; }
+.adm-stack--wide { gap: 2.5rem; }

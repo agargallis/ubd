@@ -102,7 +102,7 @@ const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit
   const load = useCallback(async () => {
     let q = db.from(table).select('*').order(section.order[0], { ascending: section.order[1], nullsFirst: false });
     Object.entries(filter || {}).forEach(([k, v]) => {
-      q = q.eq(k, v);
+      q = v === null ? q.is(k, null) : q.eq(k, v);
     });
     const { data, error: loadError } = await q;
     if (loadError) setError(loadError.message);
