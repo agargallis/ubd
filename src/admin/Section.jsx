@@ -58,6 +58,7 @@ export const Cell = ({ field, value, clientsById, row }) => {
       </span>
     );
   }
+  if (field.type === 'bool' && field.trueLabel) value = Boolean(value ?? field.default);
   if (value === null || value === undefined || value === '') return <span className="adm-muted">-</span>;
   switch (field.type) {
     case 'client':
@@ -72,7 +73,16 @@ export const Cell = ({ field, value, clientsById, row }) => {
         </span>
       );
     case 'bool':
+      if (field.trueLabel) {
+        return <span className={`adm-chip ${value ? 'adm-chip--yes' : 'adm-chip--no'}`}>{value ? field.trueLabel : field.falseLabel}</span>;
+      }
       return value ? <Check className="h-4 w-4 adm-yes" /> : <span className="adm-muted">-</span>;
+    case 'tel':
+      return (
+        <a href={`tel:${String(value).replace(/\s+/g, '')}`} className="adm-link" onClick={(e) => e.stopPropagation()}>
+          {value}
+        </a>
+      );
     case 'select':
       return <span className={`adm-chip adm-chip--${value}`}>{labelOf(field.options, value)}</span>;
     case 'url':
@@ -89,7 +99,7 @@ export const Cell = ({ field, value, clientsById, row }) => {
 
 // A list of one table's rows, with search and a "+" button; a click opens the edit form.
 // With `filter` (e.g. { client_id }) it shows only those rows, inside a client's page.
-const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit, refreshKey }) => {
+const Section = ({ table, title, filter, compact = false, boxed = false, hideEmpty = false, clients, onOpenClient, onEdit, refreshKey }) => {
   const section = SECTIONS[table];
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
@@ -130,7 +140,7 @@ const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit
     else onEdit({ table, record: row, preset: filter });
   };
 
-  const total = section.fields.some((f) => f.name === 'amount')
+  const total = !section.noTotal && section.fields.some((f) => f.name === 'amount')
     ? visible.reduce((sum, r) => sum + (Number(r.amount) || 0), 0)
     : null;
 
@@ -186,10 +196,12 @@ const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit
     </div>
   );
 
+  if (hideEmpty && rows && rows.length === 0) return null;
+
   return (
-    <section className={`adm-section ${compact ? 'adm-section--compact' : ''}`}>
+    <section className={`adm-section ${compact ? 'adm-section--compact' : ''} ${boxed ? 'lux-card adm-panel' : ''}`}>
       <header className="adm-section__head">
-        <h2>{section.title}</h2>
+        <h2>{title || section.title}</h2>
         {!compact ? (
           <div className="adm-input-icon adm-search">
             <Search className="h-4 w-4" />

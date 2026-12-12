@@ -8,10 +8,14 @@ export const PERIODS = [
 ];
 
 export const CLIENT_STATUS = [
-  { value: 'lead', label: 'Υποψήφιος' },
   { value: 'active', label: 'Ενεργός' },
   { value: 'paused', label: 'Σε παύση' },
   { value: 'past', label: 'Παλιός' },
+];
+
+export const KINDS = [
+  { value: 'client', label: 'Πελάτης' },
+  { value: 'project', label: 'Δικό μου project' },
 ];
 
 export const IDEA_STATUS = [
@@ -32,15 +36,14 @@ export const SECTIONS = {
     columns: ['name', 'business', 'status', 'phone'],
     fields: [
       { name: 'name', label: 'Όνομα', type: 'text', required: true, withLogo: true },
+      { name: 'kind', label: 'Τι είναι', type: 'select', options: KINDS, default: 'client' },
       { name: 'business', label: 'Είδος επιχείρησης', type: 'text' },
       { name: 'status', label: 'Κατάσταση', type: 'select', options: CLIENT_STATUS, default: 'active' },
-      { name: 'contact', label: 'Υπεύθυνος', type: 'text' },
-      { name: 'phone', label: 'Τηλέφωνο', type: 'text' },
       { name: 'email', label: 'Email', type: 'text' },
       { name: 'website', label: 'Site', type: 'url' },
-      { name: 'logo', label: 'Logo (link εικόνας)', type: 'url' },
+      { name: 'logo', label: 'Logo (Imgur link)', type: 'url', placeholder: 'https://i.imgur.com/....png' },
       { name: 'started_on', label: 'Ξεκινήσαμε', type: 'date' },
-      { name: 'notes', label: 'Σημειώσεις', type: 'textarea' },
+      { name: 'notes', label: 'Τι κάναμε', type: 'textarea' },
     ],
   },
   services: {
@@ -49,7 +52,7 @@ export const SECTIONS = {
     order: ['next_due', true],
     columns: ['title', 'client_id', 'amount', 'period', 'next_due'],
     fields: [
-      { name: 'client_id', label: 'Πελάτης', type: 'client' },
+      { name: 'client_id', label: 'Πελάτης ή project', type: 'client' },
       { name: 'title', label: 'Υπηρεσία', type: 'text', required: true, placeholder: 'π.χ. Hosting + συντήρηση' },
       { name: 'amount', label: 'Ποσό (€)', type: 'number', required: true },
       { name: 'period', label: 'Χρέωση', type: 'select', options: PERIODS, default: 'yearly' },
@@ -59,15 +62,29 @@ export const SECTIONS = {
     ],
   },
   payments: {
-    title: 'Έσοδα',
-    singular: 'πληρωμή',
+    title: 'Χρήματα',
+    singular: 'ποσό',
+    noTotal: true,
     order: ['paid_on', false],
-    columns: ['paid_on', 'client_id', 'description', 'amount'],
+    columns: ['description', 'paid_on', 'received', 'amount'],
     fields: [
-      { name: 'client_id', label: 'Πελάτης', type: 'client' },
+      { name: 'client_id', label: 'Πελάτης ή project', type: 'client' },
       { name: 'amount', label: 'Ποσό (€)', type: 'number', required: true },
-      { name: 'paid_on', label: 'Ημερομηνία', type: 'date', default: 'today' },
+      { name: 'received', label: 'Πληρώθηκε', type: 'bool', default: true, trueLabel: 'Πληρώθηκε', falseLabel: 'Χρωστάει' },
+      { name: 'paid_on', label: 'Πότε', type: 'date', default: 'today' },
       { name: 'description', label: 'Για', type: 'text', placeholder: 'π.χ. Site, προκαταβολή' },
+    ],
+  },
+  contacts: {
+    title: 'Τηλέφωνα',
+    singular: 'τηλέφωνο',
+    order: ['name', true],
+    columns: ['client_id', 'name', 'phone', 'notes'],
+    fields: [
+      { name: 'client_id', label: 'Πελάτης', type: 'client', required: true, clientsOnly: true },
+      { name: 'name', label: 'Ποιος', type: 'text', placeholder: 'π.χ. Ιδιοκτήτης' },
+      { name: 'phone', label: 'Τηλέφωνο', type: 'tel', required: true },
+      { name: 'notes', label: 'Σημειώσεις', type: 'text' },
     ],
   },
   domains: {
@@ -77,8 +94,9 @@ export const SECTIONS = {
     columns: ['domain', 'client_id', 'registrar', 'expires_on', 'auto_renew'],
     fields: [
       { name: 'domain', label: 'Domain', type: 'text', required: true, placeholder: 'π.χ. metakomizete.gr' },
-      { name: 'client_id', label: 'Πελάτης', type: 'client' },
-      { name: 'registrar', label: 'Πάροχος', type: 'text', placeholder: 'π.χ. Papaki, Hostinger' },
+      { name: 'client_id', label: 'Πελάτης ή project', type: 'client' },
+      { name: 'registrar', label: 'Πάροχος domain', type: 'text', placeholder: 'π.χ. Papaki' },
+      { name: 'hosting', label: 'Hosting', type: 'text', placeholder: 'π.χ. Netlify, Vercel' },
       { name: 'expires_on', label: 'Λήγει', type: 'date' },
       { name: 'auto_renew', label: 'Αυτόματη ανανέωση', type: 'bool', default: false },
       { name: 'yearly_cost', label: 'Κόστος/χρόνο (€)', type: 'number' },
@@ -91,8 +109,8 @@ export const SECTIONS = {
     order: ['label', true],
     columns: ['label', 'url'],
     fields: [
-      { name: 'label', label: 'Για ποιον', type: 'text', required: true, placeholder: 'π.χ. Koulis 1980', withClientLogo: true },
-      { name: 'client_id', label: 'Πελάτης', type: 'client' },
+      { name: 'label', label: 'Για ποιον', type: 'text', required: true, placeholder: 'π.χ. Koulis 1980 ή by', withClientLogo: true },
+      { name: 'client_id', label: 'Πελάτης ή project', type: 'client' },
       { name: 'url', label: 'URL', type: 'url', required: true },
       { name: 'notes', label: 'Σημειώσεις', type: 'textarea' },
     ],
@@ -105,7 +123,7 @@ export const SECTIONS = {
     columns: ['provider', 'client_id', 'project', 'login_email', 'plan'],
     fields: [
       { name: 'provider', label: 'Υπηρεσία', type: 'select', options: PROVIDERS, default: 'Supabase', required: true, brand: true },
-      { name: 'client_id', label: 'Πελάτης', type: 'client' },
+      { name: 'client_id', label: 'Πελάτης ή project', type: 'client' },
       { name: 'login_email', label: 'Email λογαριασμού', type: 'text' },
       { name: 'project', label: 'Project', type: 'text' },
       { name: 'plan', label: 'Πλάνο', type: 'text', placeholder: 'π.χ. Free, Pro' },
@@ -128,29 +146,26 @@ export const SECTIONS = {
     ],
   },
   calls: {
-    title: 'Τηλέφωνα',
+    title: 'Πιθανοί πελάτες',
     singular: 'τηλέφωνο',
-    order: ['due_on', true],
-    columns: ['person', 'phone', 'reason', 'due_on', 'done'],
+    order: ['done', true],
+    columns: ['person', 'phone', 'reason', 'done'],
     fields: [
       { name: 'person', label: 'Ποιος', type: 'text', required: true },
-      { name: 'phone', label: 'Τηλέφωνο', type: 'text' },
-      { name: 'client_id', label: 'Πελάτης', type: 'client' },
-      { name: 'reason', label: 'Για τι', type: 'textarea' },
-      { name: 'due_on', label: 'Μέχρι', type: 'date' },
-      { name: 'done', label: 'Έγινε', type: 'bool', default: false },
+      { name: 'phone', label: 'Τηλέφωνο', type: 'tel' },
+      { name: 'client_id', label: 'Είναι ήδη πελάτης; (τότε πάει στα τηλέφωνά του)', type: 'client', clientsOnly: true },
+      { name: 'reason', label: 'Σημειώσεις', type: 'textarea' },
+      { name: 'done', label: 'Το πήρα', type: 'bool', default: false, trueLabel: 'Το πήρα', falseLabel: 'Να πάρω' },
     ],
   },
   ideas: {
     title: 'Ιδέες',
     singular: 'ιδέα',
     order: ['created_at', false],
-    columns: ['title', 'status', 'price'],
+    columns: ['title', 'description'],
     fields: [
-      { name: 'title', label: 'Υπηρεσία', type: 'text', required: true },
-      { name: 'status', label: 'Κατάσταση', type: 'select', options: IDEA_STATUS, default: 'idea' },
-      { name: 'price', label: 'Τιμή (€)', type: 'number' },
-      { name: 'description', label: 'Περιγραφή', type: 'textarea' },
+      { name: 'title', label: 'Ιδέα', type: 'text', required: true },
+      { name: 'description', label: 'Λεπτομέρειες', type: 'textarea' },
     ],
   },
 };

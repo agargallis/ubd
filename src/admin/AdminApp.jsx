@@ -1,28 +1,26 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  LayoutDashboard, Users, FolderKey, TrendingDown, PhoneCall, LogOut, Loader2,
-} from 'lucide-react';
+import { Wallet, Users, FolderGit2, Globe, KeyRound, Server, PhoneCall, Lightbulb, LogOut, Loader2, Bell, BellOff } from 'lucide-react';
+import { pushSupported, pushEnabled, enablePush, disablePush } from './push';
 import { db, isConfigured, ADMIN_ROLE } from './client';
 import Login from './Login';
-import Overview from './Overview';
-import Section from './Section';
-import ClientDetail from './ClientDetail';
 import Clients from './Clients';
+import ClientDetail from './ClientDetail';
 import RecordForm from './RecordForm';
+import { Money, Projects, Domains, Paths, Accounts, Prospects, Ideas } from './Pages';
 import { SECTIONS } from './sections';
 import './admin.css';
 
+// Same order as the old UBD notes.
 const NAV = [
-  { key: 'overview', label: 'Επισκόπηση', icon: LayoutDashboard },
-  { key: 'clients', label: 'Πελάτες', icon: Users },
-  { key: 'mine', label: 'Τα δικά μου', icon: FolderKey },
-  { key: 'expenses', label: 'Έξοδα', icon: TrendingDown },
-  { key: 'todo', label: 'Τηλέφωνα και Ιδέες', icon: PhoneCall },
+  { key: 'money', label: 'Έσοδα και Έξοδα', icon: Wallet, page: Money },
+  { key: 'clients', label: 'Πελάτες', icon: Users, page: Clients },
+  { key: 'domains', label: 'Domains', icon: Globe, page: Domains },
+  { key: 'paths', label: 'Admin paths', icon: KeyRound, page: Paths },
+  { key: 'accounts', label: 'Supabase και Resend', icon: Server, page: Accounts },
+  { key: 'prospects', label: 'Πιθανοί πελάτες', icon: PhoneCall, page: Prospects },
+  { key: 'ideas', label: 'Ιδέες', icon: Lightbulb, page: Ideas },
+  { key: 'projects', label: 'Τα projects μου', icon: FolderGit2, page: Projects },
 ];
-
-// My own projects (not a client's): links, domains and accounts with no client.
-const MINE = ['links', 'domains', 'accounts'];
-const NO_CLIENT = { client_id: null };
 
 const useAdminSession = () => {
   const [state, setState] = useState('loading');
@@ -44,8 +42,52 @@ const useAdminSession = () => {
   return [state, check];
 };
 
+// Bell in the menu: turns push reminders on or off for this device.
+const PushToggle = () => {
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    pushEnabled().then(setOn).catch(() => {});
+  }, []);
+
+  if (!pushSupported()) return null;
+
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      if (on) {
+        await disablePush();
+        setOn(false);
+      } else {
+        const problem = await enablePush();
+        setOn(true);
+        if (problem) window.alert(`Το push ενεργοποιήθηκε, αλλά η δοκιμαστική ειδοποίηση δεν στάλθηκε: ${problem}`);
+      }
+    } catch (err) {
+      window.alert(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const Icon = busy ? Loader2 : on ? Bell : BellOff;
+  return (
+    <button type="button" className={`adm-nav__push ${on ? 'is-on' : ''}`} onClick={toggle} disabled={busy}>
+      <Icon className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
+      <span>{on ? 'Push ενεργό' : 'Ενεργοποίηση push'}</span>
+    </button>
+  );
+};
+
+// A notification opens the admin with ?view=money or ?view=domains.
+const startView = () => {
+  const wanted = new URLSearchParams(window.location.search).get('view');
+  return NAV.some((n) => n.key === wanted) ? wanted : 'money';
+};
+
 const Shell = () => {
-  const [view, setView] = useState('overview');
+  const [view, setView] = useState(startView);
   const [client, setClient] = useState(null);
   const [clients, setClients] = useState([]);
   const [editing, setEditing] = useState(null);
@@ -79,6 +121,8 @@ const Shell = () => {
     window.scrollTo(0, 0);
   };
 
+  const Page = (NAV.find((n) => n.key === view) || NAV[0]).page;
+
   return (
     <div className="adm-shell">
       <aside className="adm-nav">
@@ -91,6 +135,7 @@ const Shell = () => {
             </button>
           ))}
         </nav>
+        <PushToggle />
         <button type="button" className="adm-nav__out" onClick={() => db.auth.signOut()}>
           <LogOut className="h-4 w-4" />
           <span>Έξοδος</span>
@@ -98,36 +143,10 @@ const Shell = () => {
       </aside>
 
       <main className="adm-main">
-        {view === 'overview' ? (
-          <>
-            <h1 className="adm-title">
-              <span className="lux-gold-text">Επισκόπηση</span>
-            </h1>
-            <Overview clients={clients} onOpenClient={openClient} onEdit={setEditing} refreshKey={refreshKey} />
-          </>
-        ) : client ? (
-          <ClientDetail client={client} clients={clients} onBack={() => setClient(null)} onEdit={setEditing} refreshKey={refreshKey} />
-        ) : view === 'clients' ? (
-          <Clients clients={clients} onOpenClient={openClient} onEdit={setEditing} refreshKey={refreshKey} />
-        ) : view === 'mine' ? (
-          <>
-            <h1 className="adm-title">Τα δικά μου</h1>
-            <p className="adm-muted adm-lead">Ό,τι δεν ανήκει σε πελάτη: τα projects μου, τα domains και οι λογαριασμοί τους.</p>
-            <div className="adm-stack">
-              {MINE.map((table) => (
-                <div key={table} className="lux-card adm-panel">
-                  <Section table={table} filter={NO_CLIENT} compact clients={clients} onEdit={setEditing} refreshKey={refreshKey} />
-                </div>
-              ))}
-            </div>
-          </>
-        ) : view === 'todo' ? (
-          <div className="adm-stack adm-stack--wide">
-            <Section table="calls" clients={clients} onEdit={setEditing} refreshKey={refreshKey} />
-            <Section table="ideas" clients={clients} onEdit={setEditing} refreshKey={refreshKey} />
-          </div>
+        {client ? (
+          <ClientDetail client={client} onBack={() => setClient(null)} onEdit={setEditing} refreshKey={refreshKey} />
         ) : (
-          <Section table={view} clients={clients} onOpenClient={openClient} onEdit={setEditing} refreshKey={refreshKey} />
+          <Page clients={clients} onOpenClient={openClient} onEdit={setEditing} refreshKey={refreshKey} />
         )}
       </main>
 

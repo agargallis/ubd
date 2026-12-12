@@ -28,6 +28,7 @@ create table if not exists public.clients (
   website text,
   logo text,
   status text not null default 'active' check (status in ('lead', 'active', 'paused', 'past')),
+  kind text not null default 'client' check (kind in ('client', 'project')),
   started_on date,
   notes text,
   created_at timestamptz not null default now()
@@ -55,6 +56,17 @@ create table if not exists public.payments (
   amount numeric(10, 2) not null,
   paid_on date default current_date,
   description text,
+  received boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Τηλέφωνα πελατών
+create table if not exists public.contacts (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references public.clients (id) on delete cascade,
+  name text,
+  phone text not null,
+  notes text,
   created_at timestamptz not null default now()
 );
 
@@ -64,6 +76,7 @@ create table if not exists public.domains (
   client_id uuid references public.clients (id) on delete set null,
   domain text not null,
   registrar text,
+  hosting text,
   expires_on date,
   auto_renew boolean not null default false,
   yearly_cost numeric(10, 2),
@@ -131,13 +144,16 @@ create table if not exists public.ideas (
 -- Για όσους έτρεξαν παλιότερη έκδοση: ημερομηνία προαιρετική σε έσοδα / έξοδα.
 alter table public.payments alter column paid_on drop not null;
 alter table public.expenses alter column spent_on drop not null;
+alter table public.payments add column if not exists received boolean not null default true;
+alter table public.domains add column if not exists hosting text;
+alter table public.clients add column if not exists kind text not null default 'client' check (kind in ('client', 'project'));
 
 -- RLS: κλείδωμα όλων των πινάκων, πρόσβαση μόνο στον admin με 2FA.
 do $$
 declare
   t text;
 begin
-  foreach t in array array['clients', 'services', 'payments', 'domains', 'links', 'accounts', 'expenses', 'calls', 'ideas']
+  foreach t in array array['clients', 'contacts', 'services', 'payments', 'domains', 'links', 'accounts', 'expenses', 'calls', 'ideas']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);

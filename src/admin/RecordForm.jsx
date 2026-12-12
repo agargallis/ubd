@@ -80,19 +80,34 @@ const RecordForm = ({ table, section, record, preset, clients, onClose, onSaved 
                   ))}
                 </select>
               ) : field.type === 'client' ? (
-                <select value={values[field.name] ?? ''} onChange={(e) => set(field.name, e.target.value)}>
-                  <option value="">Χωρίς πελάτη (UBD)</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
+                <select value={values[field.name] ?? ''} onChange={(e) => set(field.name, e.target.value)} required={field.required}>
+                  <option value="">{field.required ? 'Διάλεξε πελάτη' : 'Κανένας'}</option>
+                  <optgroup label="Πελάτες">
+                    {clients
+                      .filter((c) => c.kind !== 'project')
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                  {!field.clientsOnly ? (
+                    <optgroup label="Δικά μου projects">
+                      {clients
+                        .filter((c) => c.kind === 'project')
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ) : null}
                 </select>
               ) : field.type === 'bool' ? (
                 <input type="checkbox" checked={Boolean(values[field.name])} onChange={(e) => set(field.name, e.target.checked)} />
               ) : (
                 <input
-                  type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'url' ? 'url' : 'text'}
+                  type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'tel' ? 'tel' : 'text'}
                   step={field.type === 'number' ? '0.01' : undefined}
                   placeholder={field.placeholder}
                   value={values[field.name] ?? ''}
