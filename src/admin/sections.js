@@ -20,7 +20,7 @@ export const IDEA_STATUS = [
   { value: 'live', label: 'Ενεργή' },
 ];
 
-export const PROVIDERS = ['Supabase', 'Resend', 'Vercel', 'Hostinger', 'GitHub', 'Google', 'Άλλο'].map((p) => ({ value: p, label: p }));
+export const PROVIDERS = ['Supabase', 'Resend', 'Vercel', 'Netlify', 'Hostinger', 'GitHub', 'Google', 'Άλλο'].map((p) => ({ value: p, label: p }));
 
 export const labelOf = (options, value) => options.find((o) => o.value === value)?.label ?? value ?? '';
 
@@ -66,7 +66,7 @@ export const SECTIONS = {
     fields: [
       { name: 'client_id', label: 'Πελάτης', type: 'client' },
       { name: 'amount', label: 'Ποσό (€)', type: 'number', required: true },
-      { name: 'paid_on', label: 'Ημερομηνία', type: 'date', default: 'today', required: true },
+      { name: 'paid_on', label: 'Ημερομηνία', type: 'date', default: 'today' },
       { name: 'description', label: 'Για', type: 'text', placeholder: 'π.χ. Site, προκαταβολή' },
     ],
   },
@@ -89,10 +89,10 @@ export const SECTIONS = {
     title: 'Admin links',
     singular: 'link',
     order: ['label', true],
-    columns: ['label', 'client_id', 'url'],
+    columns: ['label', 'url'],
     fields: [
+      { name: 'label', label: 'Για ποιον', type: 'text', required: true, placeholder: 'π.χ. Koulis 1980', withClientLogo: true },
       { name: 'client_id', label: 'Πελάτης', type: 'client' },
-      { name: 'label', label: 'Τι είναι', type: 'text', required: true, placeholder: 'π.χ. Admin κρατήσεων' },
       { name: 'url', label: 'URL', type: 'url', required: true },
       { name: 'notes', label: 'Σημειώσεις', type: 'textarea' },
     ],
@@ -101,9 +101,10 @@ export const SECTIONS = {
     title: 'Λογαριασμοί',
     singular: 'λογαριασμό',
     order: ['provider', true],
-    columns: ['provider', 'client_id', 'login_email', 'project', 'plan'],
+    groupBy: 'provider',
+    columns: ['provider', 'client_id', 'project', 'login_email', 'plan'],
     fields: [
-      { name: 'provider', label: 'Υπηρεσία', type: 'select', options: PROVIDERS, default: 'Supabase', required: true },
+      { name: 'provider', label: 'Υπηρεσία', type: 'select', options: PROVIDERS, default: 'Supabase', required: true, brand: true },
       { name: 'client_id', label: 'Πελάτης', type: 'client' },
       { name: 'login_email', label: 'Email λογαριασμού', type: 'text' },
       { name: 'project', label: 'Project', type: 'text' },
@@ -120,7 +121,7 @@ export const SECTIONS = {
     fields: [
       { name: 'title', label: 'Τι', type: 'text', required: true },
       { name: 'amount', label: 'Ποσό (€)', type: 'number', required: true },
-      { name: 'spent_on', label: 'Ημερομηνία', type: 'date', default: 'today', required: true },
+      { name: 'spent_on', label: 'Ημερομηνία', type: 'date', default: 'today' },
       { name: 'period', label: 'Χρέωση', type: 'select', options: PERIODS, default: 'once' },
       { name: 'category', label: 'Κατηγορία', type: 'text', placeholder: 'π.χ. Εργαλεία, Domains' },
       { name: 'notes', label: 'Σημειώσεις', type: 'textarea' },

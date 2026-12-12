@@ -132,9 +132,9 @@ const Shell = () => {
 const AdminApp = () => {
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('light');
-    root.classList.add('dark');
-    root.setAttribute('data-theme', 'dark');
+    root.classList.remove('dark');
+    root.classList.add('light');
+    root.setAttribute('data-theme', 'light');
     document.title = 'UBD';
     const robots = document.createElement('meta');
     robots.name = 'robots';

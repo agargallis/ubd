@@ -53,7 +53,7 @@ create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   client_id uuid references public.clients (id) on delete set null,
   amount numeric(10, 2) not null,
-  paid_on date not null default current_date,
+  paid_on date default current_date,
   description text,
   created_at timestamptz not null default now()
 );
@@ -100,7 +100,7 @@ create table if not exists public.expenses (
   title text not null,
   category text,
   amount numeric(10, 2) not null,
-  spent_on date not null default current_date,
+  spent_on date default current_date,
   period text not null default 'once' check (period in ('once', 'monthly', 'yearly')),
   notes text,
   created_at timestamptz not null default now()
@@ -127,6 +127,10 @@ create table if not exists public.ideas (
   status text not null default 'idea' check (status in ('idea', 'planned', 'live')),
   created_at timestamptz not null default now()
 );
+
+-- Για όσους έτρεξαν παλιότερη έκδοση: ημερομηνία προαιρετική σε έσοδα / έξοδα.
+alter table public.payments alter column paid_on drop not null;
+alter table public.expenses alter column spent_on drop not null;
 
 -- RLS: κλείδωμα όλων των πινάκων, πρόσβαση μόνο στον admin με 2FA.
 do $$

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink, Loader2, Plus, Search } from 'lucide-react';
 import { db } from './client';
-import { SECTIONS, labelOf } from './sections';
+import { SECTIONS, PROVIDERS, labelOf } from './sections';
+import { BRANDS } from './brands';
 import { money, date, dueLabel, dueTone } from './format';
 
 const DUE_FIELDS = new Set(['next_due', 'expires_on', 'due_on']);
@@ -9,7 +10,46 @@ const DUE_FIELDS = new Set(['next_due', 'expires_on', 'due_on']);
 export const Logo = ({ src, name }) =>
   src ? <img src={src} alt="" className="adm-logo" loading="lazy" /> : <span className="adm-logo adm-logo--empty">{(name || '?').trim().charAt(0)}</span>;
 
+export const BrandMark = ({ name }) => {
+  const brand = BRANDS[name];
+  if (!brand) return <span className="adm-logo adm-logo--empty">{(name || '?').charAt(0)}</span>;
+  return (
+    <span className="adm-brand" style={{ '--brand': brand.color }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={brand.path} fill="currentColor" />
+      </svg>
+    </span>
+  );
+};
+
+const ClientName = ({ client }) =>
+  client ? (
+    <span className="adm-named">
+      <Logo src={client.logo} name={client.name} />
+      {client.name}
+    </span>
+  ) : (
+    <span className="adm-muted">-</span>
+  );
+
 export const Cell = ({ field, value, clientsById, row }) => {
+  if (field.withClientLogo && row) {
+    const client = clientsById[row.client_id];
+    return (
+      <span className="adm-named">
+        <Logo src={client?.logo} name={value} />
+        {value}
+      </span>
+    );
+  }
+  if (field.brand && value) {
+    return (
+      <span className="adm-named">
+        <BrandMark name={value} />
+        {value}
+      </span>
+    );
+  }
   if (field.withLogo && row) {
     return (
       <span className="adm-named">
@@ -21,7 +61,7 @@ export const Cell = ({ field, value, clientsById, row }) => {
   if (value === null || value === undefined || value === '') return <span className="adm-muted">-</span>;
   switch (field.type) {
     case 'client':
-      return clientsById[value]?.name ?? <span className="adm-muted">-</span>;
+      return <ClientName client={clientsById[value]} />;
     case 'number':
       return <span className="adm-num">{money(value)}</span>;
     case 'date':
@@ -94,6 +134,58 @@ const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit
     ? visible.reduce((sum, r) => sum + (Number(r.amount) || 0), 0)
     : null;
 
+  const groupBy = !compact ? section.groupBy : null;
+  const groupColumns = columns.filter((name) => name !== groupBy);
+  const groups = useMemo(() => {
+    if (!groupBy || visible.length === 0) return null;
+    const order = PROVIDERS.map((p) => p.value);
+    const map = new Map();
+    visible.forEach((row) => {
+      const key = row[groupBy] || 'Άλλο';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(row);
+    });
+    return [...map.entries()].sort(([a], [b]) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+  }, [groupBy, visible]);
+
+  const renderTable = (list, cols, withTotal) => (
+    <div className="adm-table-wrap">
+      <table className="adm-table">
+        <thead>
+          <tr>
+            {cols.map((name) => (
+              <th key={name}>{fieldsByName[name]?.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((row) => (
+            <tr key={row.id} onClick={() => open(row)}>
+              {cols.map((name) => (
+                <td key={name} data-label={fieldsByName[name]?.label}>
+                  <Cell field={fieldsByName[name]} value={row[name]} clientsById={clientsById} row={row} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {withTotal && total !== null && list.length > 1 ? (
+          <tfoot>
+            <tr>
+              <td colSpan={cols.length}>
+                Σύνολο <strong className="adm-num">{money(total)}</strong>
+              </td>
+            </tr>
+          </tfoot>
+        ) : null}
+      </table>
+    </div>
+  );
+
   return (
     <section className={`adm-section ${compact ? 'adm-section--compact' : ''}`}>
       <header className="adm-section__head">
@@ -114,39 +206,20 @@ const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit
 
       {rows && visible.length === 0 ? <p className="adm-empty">Τίποτα ακόμα.</p> : null}
 
-      {visible.length > 0 ? (
-        <div className="adm-table-wrap">
-          <table className="adm-table">
-            <thead>
-              <tr>
-                {columns.map((name) => (
-                  <th key={name}>{fieldsByName[name]?.label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((row) => (
-                <tr key={row.id} onClick={() => open(row)}>
-                  {columns.map((name) => (
-                    <td key={name} data-label={fieldsByName[name]?.label}>
-                      <Cell field={fieldsByName[name]} value={row[name]} clientsById={clientsById} row={row} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-            {total !== null && visible.length > 1 ? (
-              <tfoot>
-                <tr>
-                  <td colSpan={columns.length}>
-                    Σύνολο <strong className="adm-num">{money(total)}</strong>
-                  </td>
-                </tr>
-              </tfoot>
-            ) : null}
-          </table>
-        </div>
-      ) : null}
+      {visible.length > 0 && !groups ? renderTable(visible, columns, true) : null}
+
+      {groups
+        ? groups.map(([name, groupRows]) => (
+            <div key={name} className="adm-group">
+              <h3 className="adm-group__head">
+                <BrandMark name={name} />
+                {name}
+                <span className="adm-group__count">{groupRows.length}</span>
+              </h3>
+              {renderTable(groupRows, groupColumns, false)}
+            </div>
+          ))
+        : null}
     </section>
   );
 };
