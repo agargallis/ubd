@@ -112,13 +112,13 @@ const Shell = () => {
   const go = (key) => {
     setView(key);
     setClient(null);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const openClient = (c) => {
     setView('clients');
     setClient(c);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const Page = (NAV.find((n) => n.key === view) || NAV[0]).page;

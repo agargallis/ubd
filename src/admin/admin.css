@@ -291,13 +291,19 @@ td .adm-due { text-align: left; }
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
   .adm-shell { grid-template-columns: 1fr; }
+  /* Fixed bar with a fixed height: it never moves when the page below changes or loads. */
   .adm-nav {
-    position: sticky;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 20;
     flex-direction: row;
     align-items: center;
-    height: auto;
-    padding: 0.6rem;
+    height: 58px;
+    padding: 0 0.6rem;
+    background: rgba(255, 255, 255, 0.94);
+    overscroll-behavior-x: contain;
     border-right: 0;
     border-bottom: 1px solid var(--lux-surface-border);
     overflow-x: auto;
@@ -310,6 +316,8 @@ td .adm-due { text-align: left; }
   .adm-nav__push { margin: 0 0 0 auto; }
   .adm-nav__push + .adm-nav__out { margin: 0; }
   .adm-nav__out { margin: 0 0 0 auto; }
+  .adm-main { padding-top: calc(58px + 1.6rem); min-height: 100dvh; }
+  .adm-nav > * { flex-shrink: 0; }
   .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-panels,
   .adm-client__grid,
