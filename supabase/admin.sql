@@ -26,11 +26,14 @@ create table if not exists public.clients (
   phone text,
   email text,
   website text,
+  logo text,
   status text not null default 'active' check (status in ('lead', 'active', 'paused', 'past')),
   started_on date,
   notes text,
   created_at timestamptz not null default now()
 );
+
+alter table public.clients add column if not exists logo text;
 
 -- Υπηρεσίες / συνδρομές ανά πελάτη (ό,τι ανανεώνεται ή χρεώνεται)
 create table if not exists public.services (

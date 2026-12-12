@@ -6,7 +6,18 @@ import { money, date, dueLabel, dueTone } from './format';
 
 const DUE_FIELDS = new Set(['next_due', 'expires_on', 'due_on']);
 
-export const Cell = ({ field, value, clientsById }) => {
+export const Logo = ({ src, name }) =>
+  src ? <img src={src} alt="" className="adm-logo" loading="lazy" /> : <span className="adm-logo adm-logo--empty">{(name || '?').trim().charAt(0)}</span>;
+
+export const Cell = ({ field, value, clientsById, row }) => {
+  if (field.withLogo && row) {
+    return (
+      <span className="adm-named">
+        <Logo src={row.logo} name={value} />
+        {value}
+      </span>
+    );
+  }
   if (value === null || value === undefined || value === '') return <span className="adm-muted">-</span>;
   switch (field.type) {
     case 'client':
@@ -118,7 +129,7 @@ const Section = ({ table, filter, compact = false, clients, onOpenClient, onEdit
                 <tr key={row.id} onClick={() => open(row)}>
                   {columns.map((name) => (
                     <td key={name} data-label={fieldsByName[name]?.label}>
-                      <Cell field={fieldsByName[name]} value={row[name]} clientsById={clientsById} />
+                      <Cell field={fieldsByName[name]} value={row[name]} clientsById={clientsById} row={row} />
                     </td>
                   ))}
                 </tr>

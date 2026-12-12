@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarClock, Globe, Loader2, PhoneCall, TrendingDown, TrendingUp, Wallet, Repeat } from 'lucide-react';
 import { db } from './client';
+import { Logo } from './Section';
 import { money, date, dueLabel, dueTone, daysUntil, perMonth } from './format';
 
 const WINDOW_DAYS = 60;
@@ -142,6 +143,7 @@ const Overview = ({ clients, onOpenClient, onEdit, refreshKey }) => {
               .map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => onOpenClient(c)}>
+                    <Logo src={c.logo} name={c.name} />
                     {c.name}
                   </button>
                 </li>

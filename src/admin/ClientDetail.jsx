@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { ArrowLeft, ExternalLink, Mail, Pencil, Phone } from 'lucide-react';
-import Section from './Section';
+import Section, { Logo } from './Section';
 import { CLIENT_STATUS, labelOf } from './sections';
 import { date } from './format';
 
@@ -18,7 +18,10 @@ const ClientDetail = ({ client, clients, onBack, onEdit, refreshKey }) => {
 
       <div className="lux-card adm-client__card">
         <div>
-          <h2>{client.name}</h2>
+          <h2 className="adm-named">
+            <Logo src={client.logo} name={client.name} />
+            {client.name}
+          </h2>
           <p className="adm-muted">
             {[client.business, client.contact, client.started_on ? `από ${date(client.started_on)}` : null].filter(Boolean).join(' · ')}
           </p>
