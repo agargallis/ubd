@@ -23,7 +23,7 @@ import { LEVERAGING_AI } from './content/leveraging-ai';
 import { REAL_CRON } from './content/real-cron';
 import koulisBarbers from './assets/projects/koulis-barbers.jpg';
 import koulisCalendar from './assets/projects/koulis-calendar.jpg';
-import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck, HeartPulse, Activity, CircleX, CirclePause, RefreshCw } from 'lucide-react';
+import { Bookmark, Type, ArrowRight, UtensilsCrossed, UserRound, Scissors, CalendarCheck, MessageCircle, PhoneOff, Clock, Languages, Palette, SlidersHorizontal, Zap, LayoutDashboard, AppWindow, Handshake, Wrench, Layers, Send, Smartphone, MapPin, Mail, QrCode, Store, ChevronLeft, Check, Play, Component, Frame as FrameIcon, FileCode, MonitorPlay, Download, SunMoon, Bot, Repeat, BadgeCheck, ScrollText, Laptop as LaptopIcon, Wallet, Brain, GitGraph, ShieldAlert, KeyRound, Database, ShieldCheck, GitBranch, MessageSquareWarning, TriangleAlert, CircleCheck, HeartPulse, Activity, CircleX, CirclePause, RefreshCw } from 'lucide-react';
 
 // Official logo files dropped in social/assets/logos/<slug>.<ext> win over the bundled marks.
 const AVATAR_FILES = Object.fromEntries(
@@ -1432,7 +1432,7 @@ const GuideWhy = ({ theme }) => {
 /* ---------- «Ένα laptop αρκεί» — dev setup (violet palette, dark only) ---------- */
 
 const DS_TOTAL = DEV_SETUP.slides.length + 2;
-const DS_ICONS = { laptop: Laptop, wallet: Wallet, bot: Bot, brain: Brain, gitGraph: GitGraph };
+const DS_ICONS = { laptop: LaptopIcon, wallet: Wallet, bot: Bot, brain: Brain, gitGraph: GitGraph };
 // Tools without a bundled brand mark fall back to a Lucide icon in the brand colour.
 const ToolMark = ({ tool, className }) => {
   if (tool.icon && DS_ICONS[tool.icon]) {
@@ -1448,7 +1448,7 @@ const DevSetupCover = ({ theme }) => {
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={1} total={DS_TOTAL} />}>
       <span className="social-badge mb-10">
-        <Laptop className="h-7 w-7" />
+        <LaptopIcon className="h-7 w-7" />
         {c.badge}
       </span>
       <h1 className="social-cover__title font-bold text-white luxury-heading text-center mb-8">
@@ -1480,7 +1480,7 @@ const DevSetupSlide = ({ theme, slide }) => {
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={slide + 2} total={DS_TOTAL} />}>
       <span className="social-badge mb-7">
-        <Laptop className="h-7 w-7" />
+        <LaptopIcon className="h-7 w-7" />
         {DEV_SETUP.cover.badge}
       </span>
       <SectionHeading prefix={data.titlePrefix} accent={data.titleAccent} className="mb-10" />
@@ -1507,7 +1507,7 @@ const DevSetupClose = ({ theme }) => {
   return (
     <Frame theme={theme} variant={SPG_VARIANT} footer={<Progress current={DS_TOTAL} total={DS_TOTAL} />}>
       <span className="social-badge mb-7">
-        <Laptop className="h-7 w-7" />
+        <LaptopIcon className="h-7 w-7" />
         {DEV_SETUP.cover.badge}
       </span>
       <SectionHeading prefix={c.titlePrefix} accent={c.titleAccent} className="mb-10" />
