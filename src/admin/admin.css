@@ -467,3 +467,4 @@ h2.adm-named .adm-logo { width: 3rem; height: 3rem; }
 .adm-btn { white-space: nowrap; }
 
 .adm-gate { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.adm-ccard__add { display: inline-flex; align-items: center; gap: 0.25rem; font: inherit; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; }

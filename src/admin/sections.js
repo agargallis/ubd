@@ -39,6 +39,7 @@ export const SECTIONS = {
       { name: 'kind', label: 'Τι είναι', type: 'select', options: KINDS, default: 'client' },
       { name: 'business', label: 'Είδος επιχείρησης', type: 'text' },
       { name: 'status', label: 'Κατάσταση', type: 'select', options: CLIENT_STATUS, default: 'active' },
+      { name: 'phone', label: 'Τηλέφωνο', type: 'tel' },
       { name: 'email', label: 'Email', type: 'text' },
       { name: 'website', label: 'Site', type: 'url' },
       { name: 'logo', label: 'Logo (Imgur link)', type: 'url', placeholder: 'https://i.imgur.com/....png' },

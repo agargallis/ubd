@@ -15,6 +15,7 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
   const [query, setQuery] = useState('');
   const [payments, payErr] = useRows('payments', refreshKey, 'client_id, amount, received');
   const [contacts, conErr] = useRows('contacts', refreshKey, 'client_id, name, phone');
+  const [calls, callErr] = useRows('calls', refreshKey, 'client_id, phone');
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -25,7 +26,7 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
     return GROUPS.map(([status, title]) => [title, list.filter((c) => c.status === status)]).filter(([, rows]) => rows.length);
   }, [clients, query]);
 
-  if (!payments || !contacts) return <Loading error={payErr || conErr} />;
+  if (!payments || !contacts || !calls) return <Loading error={payErr || conErr || callErr} />;
 
   return (
     <>
@@ -51,7 +52,12 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
               const mine = payments.filter((p) => p.client_id === c.id);
               const paid = sumOf(mine.filter((p) => p.received !== false));
               const owed = sumOf(mine.filter((p) => p.received === false));
-              const phone = contacts.find((k) => k.client_id === c.id && k.phone);
+              // The phone can be in "Τηλέφωνα", in "Πιθανοί πελάτες" or on the client itself.
+              const phone =
+                contacts.find((k) => k.client_id === c.id && k.phone)?.phone ||
+                calls.find((k) => k.client_id === c.id && k.phone)?.phone ||
+                c.phone ||
+                '';
               return (
                 <div
                   key={c.id}
@@ -80,12 +86,21 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
                     <div>
                       <dt>Τηλέφωνο</dt>
                       <dd>
-                        {phone?.phone ? (
-                          <a href={`tel:${phone.phone.replace(/\s+/g, '')}`} className="adm-link" onClick={(e) => e.stopPropagation()}>
-                            {phone.phone}
+                        {phone ? (
+                          <a href={`tel:${phone.replace(/\s+/g, '')}`} className="adm-link" onClick={(e) => e.stopPropagation()}>
+                            {phone}
                           </a>
                         ) : (
-                          '—'
+                          <button
+                            type="button"
+                            className="adm-link adm-ccard__add"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEdit({ table: 'contacts', record: null, preset: { client_id: c.id } });
+                            }}
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Πρόσθεσε
+                          </button>
                         )}
                       </dd>
                     </div>
