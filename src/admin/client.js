@@ -8,7 +8,9 @@ const anonKey = import.meta.env.VITE_UBD_SUPABASE_ANON_KEY;
 export const isConfigured = Boolean(url && anonKey);
 
 export const db = isConfigured
-  ? createClient(url, anonKey, { auth: { persistSession: true, storageKey: 'ubd-admin-auth' } })
+  ? createClient(url, anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'ubd-admin-auth' },
+    })
   : null;
 
 export const ADMIN_ROLE = 'ubd_admin';

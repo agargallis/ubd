@@ -378,7 +378,7 @@ h2.adm-named .adm-logo { width: 3rem; height: 3rem; }
 .adm-ccard__head .adm-logo { width: 2.75rem; height: 2.75rem; }
 .adm-ccard__head strong { display: block; font-size: 1.02rem; line-height: 1.25; }
 .adm-ccard__head small { display: block; font-size: 0.8rem; color: rgba(13, 34, 55, 0.55); }
-.adm-ccard__facts { display: grid; gap: 0.55rem; margin: 0; padding-top: 0.9rem; border-top: 1px solid var(--lux-surface-border); }
+.adm-ccard__facts { display: grid; gap: 0.55rem; margin: auto 0 0; padding-top: 0.9rem; border-top: 1px solid var(--lux-surface-border); }
 .adm-ccard__facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .adm-ccard__facts dt { font-size: 0.8rem; color: rgba(13, 34, 55, 0.55); }
 .adm-ccard__facts dd { margin: 0; font-size: 0.9rem; font-weight: 600; text-align: right; }
@@ -465,3 +465,5 @@ h2.adm-named .adm-logo { width: 3rem; height: 3rem; }
   .adm-uses { justify-content: flex-start; }
 }
 .adm-btn { white-space: nowrap; }
+
+.adm-gate { display: grid; justify-items: center; gap: 1rem; text-align: center; }

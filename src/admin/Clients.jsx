@@ -51,7 +51,7 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
               const mine = payments.filter((p) => p.client_id === c.id);
               const paid = sumOf(mine.filter((p) => p.received !== false));
               const owed = sumOf(mine.filter((p) => p.received === false));
-              const phone = contacts.find((k) => k.client_id === c.id);
+              const phone = contacts.find((k) => k.client_id === c.id && k.phone);
               return (
                 <div
                   key={c.id}
@@ -68,32 +68,28 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
                       {c.business ? <small>{c.business}</small> : null}
                     </span>
                   </span>
-                  {paid || owed || phone ? (
-                    <dl className="adm-ccard__facts">
-                      {paid ? (
-                        <div>
-                          <dt>Έδωσε</dt>
-                          <dd className="adm-num">{money(paid)}</dd>
-                        </div>
-                      ) : null}
-                      {owed ? (
-                        <div>
-                          <dt>Χρωστάει</dt>
-                          <dd className="adm-num adm-owed">{money(owed)}</dd>
-                        </div>
-                      ) : null}
-                      {phone ? (
-                        <div>
-                          <dt>Τηλέφωνο</dt>
-                          <dd>
-                            <a href={`tel:${phone.phone.replace(/\s+/g, '')}`} className="adm-link" onClick={(e) => e.stopPropagation()}>
-                              {phone.phone}
-                            </a>
-                          </dd>
-                        </div>
-                      ) : null}
-                    </dl>
-                  ) : null}
+                  <dl className="adm-ccard__facts">
+                    <div>
+                      <dt>Έδωσε</dt>
+                      <dd className="adm-num">{paid ? money(paid) : '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Χρωστάει</dt>
+                      <dd className={`adm-num${owed ? ' adm-owed' : ''}`}>{owed ? money(owed) : '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>Τηλέφωνο</dt>
+                      <dd>
+                        {phone?.phone ? (
+                          <a href={`tel:${phone.phone.replace(/\s+/g, '')}`} className="adm-link" onClick={(e) => e.stopPropagation()}>
+                            {phone.phone}
+                          </a>
+                        ) : (
+                          '—'
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
               );
             })}

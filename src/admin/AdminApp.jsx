@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Wallet, Users, FolderGit2, Globe, KeyRound, Server, PhoneCall, Lightbulb, LogOut, Loader2, Bell, BellOff } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Wallet, Users, FolderGit2, Globe, KeyRound, Server, PhoneCall, Lightbulb, LogOut, Loader2, Bell, BellOff, RefreshCw } from 'lucide-react';
 import { pushSupported, pushEnabled, enablePush, disablePush } from './push';
 import { db, isConfigured, ADMIN_ROLE } from './client';
 import Login from './Login';
@@ -22,21 +22,92 @@ const NAV = [
   { key: 'projects', label: 'Τα projects μου', icon: FolderGit2, page: Projects },
 ];
 
+// The session check must never leave the app on an endless spinner. Opening the home-screen
+// app after a while makes supabase-js refresh the token, and on a slow or just-woken
+// connection getSession() can hang. So: auth calls never run inside onAuthStateChange
+// (a known supabase-js deadlock), the 2FA level is read from the token itself, every check
+// has a time limit, and only a real "no session" logs out. A network hiccup keeps you in.
+const STORAGE_KEY = 'ubd-admin-auth';
+const CHECK_TIMEOUT = 8000;
+
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+
+const tokenClaims = (token) => {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), '=')));
+  } catch {
+    return {};
+  }
+};
+
+const verdict = (session) => {
+  const user = session?.user;
+  if (!user || user.app_metadata?.role !== ADMIN_ROLE) return 'out';
+  return tokenClaims(session.access_token).aal === 'aal2' ? 'in' : 'out';
+};
+
+const hasStoredSession = () => {
+  try {
+    return Boolean(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return false;
+  }
+};
+
 const useAdminSession = () => {
-  const [state, setState] = useState('loading');
+  const [state, setState] = useState(() => (hasStoredSession() ? 'loading' : 'out'));
+  const running = useRef(false);
 
   const check = useCallback(async () => {
-    const { data } = await db.auth.getSession();
-    const user = data.session?.user;
-    if (!user || user.app_metadata?.role !== ADMIN_ROLE) return setState('out');
-    const { data: aal } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
-    return setState(aal?.currentLevel === 'aal2' ? 'in' : 'out');
+    if (running.current) return;
+    running.current = true;
+    try {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const { data, error } = await withTimeout(db.auth.getSession(), CHECK_TIMEOUT);
+          if (error) throw error;
+          if (!data.session && attempt < 2 && hasStoredSession()) {
+            // Still refreshing a stored session: give it a moment instead of logging out.
+            await new Promise((r) => setTimeout(r, 1200));
+            continue;
+          }
+          setState(verdict(data.session));
+          return;
+        } catch {
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      }
+      // Stuck: if we were already in, stay in; otherwise offer a retry instead of a spinner.
+      setState((current) => (current === 'in' ? 'in' : hasStoredSession() ? 'stuck' : 'out'));
+    } finally {
+      running.current = false;
+    }
   }, []);
 
   useEffect(() => {
     check();
-    const { data } = db.auth.onAuthStateChange(() => check());
-    return () => data.subscription.unsubscribe();
+    const { data } = db.auth.onAuthStateChange((event, session) => {
+      // Deferred: calling auth methods inside this callback can deadlock supabase-js.
+      setTimeout(() => {
+        if (event === 'SIGNED_OUT') setState('out');
+        else if (session) setState(verdict(session));
+      }, 0);
+    });
+    // Back to the app from the background: refresh in place, without the spinner.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      db.auth.startAutoRefresh?.();
+      check();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    return () => {
+      data.subscription.unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+    };
   }, [check]);
 
   return [state, check];
@@ -198,6 +269,18 @@ const Gate = () => {
     return (
       <div className="adm-login">
         <Loader2 className="h-6 w-6 animate-spin adm-muted" />
+      </div>
+    );
+  }
+  if (state === 'stuck') {
+    return (
+      <div className="adm-login">
+        <div className="adm-gate">
+          <p className="adm-muted">Η σύνδεση αργεί να απαντήσει.</p>
+          <button type="button" className="adm-btn adm-btn--primary" onClick={() => window.location.reload()}>
+            <RefreshCw className="h-4 w-4" /> Ξαναδοκίμασε
+          </button>
+        </div>
       </div>
     );
   }
