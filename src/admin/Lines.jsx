@@ -22,6 +22,12 @@ export const useRows = (table, refreshKey, select = '*') => {
   return [rows, error];
 };
 
+// For tables that may not exist yet (new SQL not run): an error just means no rows.
+export const useOptionalRows = (table, refreshKey, select = '*') => {
+  const [rows, error] = useRows(table, refreshKey, select);
+  return error ? [] : rows;
+};
+
 export const sumOf = (rows) => (rows || []).reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
 // A titled block of simple lines, like a page of notes.

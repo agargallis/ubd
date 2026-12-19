@@ -76,6 +76,21 @@ export const SECTIONS = {
       { name: 'description', label: 'Για', type: 'text', placeholder: 'π.χ. Site, προκαταβολή' },
     ],
   },
+  sponsorships: {
+    title: 'Χορηγίες',
+    singular: 'χορηγία',
+    order: ['given_on', false],
+    columns: ['client_id', 'amount', 'perk', 'given_on'],
+    fields: [
+      { name: 'client_id', label: 'Σε ποιον', type: 'client', required: true },
+      { name: 'amount', label: 'Έδωσα (€)', type: 'number', required: true },
+      { name: 'given_on', label: 'Ημερομηνία', type: 'date', default: 'today' },
+      { name: 'perk', label: 'Τι παίρνω πίσω', type: 'text', placeholder: 'π.χ. Λογότυπο UBD στις φανέλες' },
+      { name: 'includes_site', label: 'Τους έφτιαξα και το site', type: 'bool', default: true, trueLabel: 'Ναι', falseLabel: 'Όχι' },
+      { name: 'active', label: 'Τρέχει ακόμα', type: 'bool', default: true, trueLabel: 'Ναι', falseLabel: 'Έληξε' },
+      { name: 'notes', label: 'Σημειώσεις', type: 'textarea' },
+    ],
+  },
   contacts: {
     title: 'Τηλέφωνα',
     singular: 'τηλέφωνο',

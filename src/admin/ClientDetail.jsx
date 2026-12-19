@@ -1,7 +1,7 @@
 import React from 'react';
-import { ArrowLeft, ExternalLink, Mail, Pencil } from 'lucide-react';
+import { ArrowLeft, ExternalLink, HeartHandshake, Mail, Pencil } from 'lucide-react';
 import { Logo } from './Section';
-import { Block, Line, Loading, Empty, useRows, sumOf } from './Lines';
+import { Block, Line, Loading, Empty, useRows, useOptionalRows, sumOf } from './Lines';
 import { CLIENT_STATUS, labelOf } from './sections';
 import { date, money, dueLabel, dueTone } from './format';
 
@@ -12,7 +12,8 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
   const [contacts, conErr] = useRows('contacts', refreshKey);
   const [services, svcErr] = useRows('services', refreshKey);
   const [calls, callErr] = useRows('calls', refreshKey);
-  if (!payments || !contacts || !services || !calls) return <Loading error={payErr || conErr || svcErr || callErr} />;
+  const sponsorships = useOptionalRows('sponsorships', refreshKey);
+  if (!payments || !contacts || !services || !calls || !sponsorships) return <Loading error={payErr || conErr || svcErr || callErr} />;
 
   const mine = payments
     .filter((p) => p.client_id === client.id)
@@ -27,6 +28,11 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
   const paid = sumOf(mine.filter((p) => p.received !== false));
   const owed = sumOf(mine.filter((p) => p.received === false));
   const preset = { client_id: client.id };
+  const sponsored = sponsorships
+    .filter((x) => x.client_id === client.id)
+    .sort((a, b) => (b.given_on || '').localeCompare(a.given_on || ''));
+  const gave = sumOf(sponsored);
+  const newSponsorship = () => onEdit({ table: 'sponsorships', record: null, preset });
 
   return (
     <>
@@ -42,6 +48,11 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
           </h1>
           <div className="adm-client__contact">
             <span className={`adm-chip adm-chip--${client.status}`}>{labelOf(CLIENT_STATUS, client.status)}</span>
+            {sponsored.length ? (
+              <span className="adm-chip adm-chip--sponsor">
+                <HeartHandshake className="h-3.5 w-3.5" /> Χορηγία UBD
+              </span>
+            ) : null}
             {client.business ? <span className="adm-muted">{client.business}</span> : null}
             {client.website ? (
               <a href={client.website} target="_blank" rel="noopener noreferrer" className="adm-link">
@@ -55,9 +66,16 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
             ) : null}
           </div>
         </div>
-        <button type="button" className="adm-btn adm-btn--ghost" onClick={() => onEdit({ table: 'clients', record: client })}>
-          <Pencil className="h-4 w-4" /> Επεξεργασία
-        </button>
+        <div className="adm-client__actions">
+          <button type="button" className="adm-btn adm-btn--ghost" onClick={() => onEdit({ table: 'clients', record: client })}>
+            <Pencil className="h-4 w-4" /> Επεξεργασία
+          </button>
+          {sponsored.length ? null : (
+            <button type="button" className="adm-btn adm-btn--ghost" onClick={newSponsorship}>
+              <HeartHandshake className="h-4 w-4" /> Χορηγία
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="adm-totals adm-totals--two">
@@ -70,6 +88,38 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
           <strong className="adm-num">{money(owed)}</strong>
         </div>
       </div>
+
+      {sponsored.length ? (
+        <Block
+          title="Χορηγία UBD"
+          onAdd={newSponsorship}
+          footer={
+            gave ? (
+              <>
+                Έδωσα συνολικά <strong className="adm-num">{money(gave)}</strong>
+              </>
+            ) : null
+          }
+        >
+          {sponsored.map((x) => (
+            <Line
+              key={x.id}
+              main={<span className="adm-num">{Number(x.amount) ? money(x.amount) : 'Χωρίς χρήματα'}</span>}
+              sub={
+                [x.perk, x.includes_site ? 'Και το site από εμένα' : null, x.given_on ? date(x.given_on) : null]
+                  .filter(Boolean)
+                  .join(' · ') || null
+              }
+              side={
+                <span className={`adm-chip ${x.active === false ? 'adm-chip--past' : 'adm-chip--sponsor'}`}>
+                  {x.active === false ? 'Έληξε' : 'Τρέχει'}
+                </span>
+              }
+              onClick={() => onEdit({ table: 'sponsorships', record: x })}
+            />
+          ))}
+        </Block>
+      ) : null}
 
       <Block title="Πληρωμές" onAdd={() => onEdit({ table: 'payments', record: null, preset })} addLabel="Νέα πληρωμή">
         {mine.length === 0 ? <Empty /> : null}

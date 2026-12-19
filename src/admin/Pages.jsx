@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ExternalLink, Pencil, Plus } from 'lucide-react';
 import { Logo, BrandMark } from './Section';
-import { Block, Line, Loading, Empty, useRows, sumOf } from './Lines';
+import { Block, Line, Loading, Empty, useRows, useOptionalRows, sumOf } from './Lines';
 import { money, date, dueLabel, dueTone } from './format';
 
 const useClientsById = (clients) => useMemo(() => Object.fromEntries(clients.map((c) => [c.id, c])), [clients]);
@@ -13,8 +13,9 @@ export const Money = ({ clients, onOpenClient, onEdit, refreshKey }) => {
   const [payments, payErr] = useRows('payments', refreshKey);
   const [expenses, expErr] = useRows('expenses', refreshKey);
   const [services, svcErr] = useRows('services', refreshKey);
+  const sponsorships = useOptionalRows('sponsorships', refreshKey);
   const byId = useClientsById(clients);
-  if (!payments || !expenses || !services) return <Loading error={payErr || expErr || svcErr} />;
+  if (!payments || !expenses || !services || !sponsorships) return <Loading error={payErr || expErr || svcErr} />;
 
   // Renewals, soonest first; yearly value counts monthly ones twelve times.
   const renewals = services
@@ -27,7 +28,8 @@ export const Money = ({ clients, onOpenClient, onEdit, refreshKey }) => {
 
   const paid = sumOf(payments.filter((p) => p.received !== false));
   const owed = sumOf(payments.filter((p) => p.received === false));
-  const spent = sumOf(expenses);
+  const sponsored = sumOf(sponsorships);
+  const spent = sumOf(expenses) + sponsored;
 
   const perClient = clients
     .map((c) => {
@@ -57,6 +59,7 @@ export const Money = ({ clients, onOpenClient, onEdit, refreshKey }) => {
         <div className="lux-card adm-total is-out">
           <span>Έξοδα UBD</span>
           <strong className="adm-num">{money(spent)}</strong>
+          {sponsored ? <small>μαζί με {money(sponsored)} χορηγίες</small> : null}
         </div>
       </div>
 
@@ -131,7 +134,7 @@ export const Money = ({ clients, onOpenClient, onEdit, refreshKey }) => {
         onAdd={() => onEdit({ table: 'expenses', record: null })}
         footer={
           <>
-            Σύνολο <strong className="adm-num">{money(spent)}</strong>
+            Σύνολο <strong className="adm-num">{money(spent - sponsored)}</strong>
           </>
         }
       >
@@ -145,6 +148,34 @@ export const Money = ({ clients, onOpenClient, onEdit, refreshKey }) => {
             onClick={() => onEdit({ table: 'expenses', record: e })}
           />
         ))}
+      </Block>
+
+      <Block
+        title="Χορηγίες UBD"
+        onAdd={() => onEdit({ table: 'sponsorships', record: null })}
+        addLabel="Νέα χορηγία"
+        footer={
+          sponsored ? (
+            <>
+              Σύνολο <strong className="adm-num">{money(sponsored)}</strong>
+            </>
+          ) : null
+        }
+      >
+        {sponsorships.length === 0 ? <Empty>Καμία χορηγία ακόμα.</Empty> : null}
+        {sponsorships.map((x) => {
+          const who = byId[x.client_id];
+          return (
+            <Line
+              key={x.id}
+              lead={who ? <Logo src={who.logo} name={who.name} /> : null}
+              main={who?.name || 'Χορηγία'}
+              sub={[x.perk, x.given_on ? date(x.given_on) : null].filter(Boolean).join(' · ') || null}
+              side={<span className="adm-num">{money(x.amount)}</span>}
+              onClick={() => (who ? onOpenClient(who) : onEdit({ table: 'sponsorships', record: x }))}
+            />
+          );
+        })}
       </Block>
     </>
   );

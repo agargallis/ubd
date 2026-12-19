@@ -119,6 +119,19 @@ create table if not exists public.expenses (
   created_at timestamptz not null default now()
 );
 
+-- Χορηγίες (το UBD δίνει, παίρνει προβολή πίσω)
+create table if not exists public.sponsorships (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid references public.clients (id) on delete cascade,
+  amount numeric(10, 2) not null default 0,
+  given_on date default current_date,
+  perk text,
+  includes_site boolean not null default false,
+  active boolean not null default true,
+  notes text,
+  created_at timestamptz not null default now()
+);
+
 -- Τηλέφωνα που θέλω να κάνω
 create table if not exists public.calls (
   id uuid primary key default gen_random_uuid(),
@@ -153,7 +166,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['clients', 'contacts', 'services', 'payments', 'domains', 'links', 'accounts', 'expenses', 'calls', 'ideas']
+  foreach t in array array['clients', 'contacts', 'services', 'payments', 'domains', 'links', 'accounts', 'expenses', 'calls', 'ideas', 'sponsorships']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { HeartHandshake, Plus, Search } from 'lucide-react';
 import { Logo } from './Section';
-import { Loading, useRows, sumOf } from './Lines';
+import { Loading, useRows, useOptionalRows, sumOf } from './Lines';
 import { money } from './format';
 
 const GROUPS = [
@@ -16,6 +16,7 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
   const [payments, payErr] = useRows('payments', refreshKey, 'client_id, amount, received');
   const [contacts, conErr] = useRows('contacts', refreshKey, 'client_id, name, phone');
   const [calls, callErr] = useRows('calls', refreshKey, 'client_id, phone');
+  const sponsorships = useOptionalRows('sponsorships', refreshKey, 'client_id, amount, perk, active');
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -26,7 +27,7 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
     return GROUPS.map(([status, title]) => [title, list.filter((c) => c.status === status)]).filter(([, rows]) => rows.length);
   }, [clients, query]);
 
-  if (!payments || !contacts || !calls) return <Loading error={payErr || conErr || callErr} />;
+  if (!payments || !contacts || !calls || !sponsorships) return <Loading error={payErr || conErr || callErr} />;
 
   return (
     <>
@@ -52,6 +53,8 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
               const mine = payments.filter((p) => p.client_id === c.id);
               const paid = sumOf(mine.filter((p) => p.received !== false));
               const owed = sumOf(mine.filter((p) => p.received === false));
+              const sponsored = sponsorships.filter((x) => x.client_id === c.id);
+              const gave = sumOf(sponsored);
               // The phone can be in "Τηλέφωνα", in "Πιθανοί πελάτες" or on the client itself.
               const phone =
                 contacts.find((k) => k.client_id === c.id && k.phone)?.phone ||
@@ -67,6 +70,11 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
                   onClick={() => onOpenClient(c)}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpenClient(c)}
                 >
+                  {sponsored.length ? (
+                    <span className="adm-ccard__sponsor">
+                      <HeartHandshake className="h-3.5 w-3.5" /> Χορηγία UBD
+                    </span>
+                  ) : null}
                   <span className="adm-ccard__head">
                     <Logo src={c.logo} name={c.name} />
                     <span>
@@ -83,6 +91,12 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
                       <dt>Χρωστάει</dt>
                       <dd className={`adm-num${owed ? ' adm-owed' : ''}`}>{owed ? money(owed) : 'Όχι!'}</dd>
                     </div>
+                    {sponsored.length ? (
+                      <div>
+                        <dt>Χορηγία</dt>
+                        <dd className="adm-num adm-sponsor">{gave ? money(gave) : 'Ναι'}</dd>
+                      </div>
+                    ) : null}
                     <div>
                       <dt>Τηλέφωνο</dt>
                       <dd>
