@@ -81,7 +81,7 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
                     </div>
                     <div>
                       <dt>Χρωστάει</dt>
-                      <dd className={`adm-num${owed ? ' adm-owed' : ''}`}>{owed ? money(owed) : '—'}</dd>
+                      <dd className={`adm-num${owed ? ' adm-owed' : ''}`}>{owed ? money(owed) : 'Όχι!'}</dd>
                     </div>
                     <div>
                       <dt>Τηλέφωνο</dt>
