@@ -184,7 +184,7 @@ const Header = ({ theme, setTheme, language, setLanguage }) => {
                   <span className="sr-only">{item.label}</span>
                   {isActive && (
                     <motion.div
-                      className="absolute bottom-[-6px] left-1/2 h-[3px] w-6 -translate-x-1/2 rounded-full lux-nav__dot"
+                      className="absolute inset-x-0 bottom-[-6px] mx-auto h-[3px] w-6 rounded-full lux-nav__dot"
                       layoutId="underline"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />

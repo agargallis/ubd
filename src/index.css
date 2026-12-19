@@ -4,8 +4,10 @@
 
 @font-face {
   font-family: 'Whiz Bang';
-  src: url('/fonts/whiz-bang/whiz_bang.ttf') format('truetype');
-  font-display: swap;
+  src: url('/fonts/whiz-bang/whiz_bang.woff2') format('woff2'),
+    url('/fonts/whiz-bang/whiz_bang.ttf') format('truetype');
+  /* block: never paint text in a fallback font first (no flash of another font on refresh) */
+  font-display: block;
   font-style: normal;
   font-weight: 400;
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { Suspense, useCallback, useState, useEffect } from 'react';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -13,6 +13,14 @@ import NotFoundPage from '@/pages/NotFoundPage';
 import IntroLoader from '@/components/IntroLoader';
 import CustomCursor from '@/components/CustomCursor';
 import { ScrollProgress, PointerAura } from '@/components/lux/Lux';
+
+// The UBD admin lives at a secret path set only in the hosting env (VITE_ADMIN_PATH), never in
+// the repo. Without it there is no admin route at all. Its code loads only on that path.
+const ADMIN_PATH = (import.meta.env.VITE_ADMIN_PATH || '').replace(/\/+$/, '');
+const AdminApp = React.lazy(() => import('@/admin/AdminApp'));
+const isAdminPath = () =>
+  ADMIN_PATH.length > 8 && typeof window !== 'undefined' &&
+  (window.location.pathname === ADMIN_PATH || window.location.pathname.startsWith(`${ADMIN_PATH}/`));
 
 const ScrollToSection = () => {
   const { hash } = useLocation();
@@ -33,6 +41,18 @@ const ScrollToSection = () => {
 };
 
 function App() {
+  return isAdminPath() ? (
+    <div className="adm-root">
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    </div>
+  ) : (
+    <Site />
+  );
+}
+
+function Site() {
   const APP_TRANSLATIONS = {
     el: {
       description: 'Η UBD ειδικεύεται στη μετατροπή παραδοσιακών επιχειρήσεων σε ψηφιακές δυναμικές ομάδες.',

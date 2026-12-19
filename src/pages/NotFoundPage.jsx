@@ -110,6 +110,7 @@ const NotFoundPage = ({ language }) => {
       <Helmet>
         <title>{t.pageTitle}</title>
         <meta name="description" content={t.pageDescription} />
+        <meta name="robots" content="noindex" />
       </Helmet>
 
       <section className="relative isolate overflow-hidden py-16 md:py-24 lg:py-28">
