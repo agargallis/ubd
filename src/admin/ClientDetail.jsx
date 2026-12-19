@@ -79,10 +79,17 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
       </div>
 
       <div className="adm-totals adm-totals--two">
-        <div className="lux-card adm-total">
-          <span>Έδωσε</span>
-          <strong className="adm-num">{money(paid)}</strong>
-        </div>
+        {sponsored.length ? (
+          <div className="lux-card adm-total is-sponsor">
+            <span>Χορηγία UBD</span>
+            <strong className="adm-num">{gave ? money(gave) : 'Ναι'}</strong>
+          </div>
+        ) : (
+          <div className="lux-card adm-total">
+            <span>Έδωσε</span>
+            <strong className="adm-num">{money(paid)}</strong>
+          </div>
+        )}
         <div className={`lux-card adm-total ${owed ? 'is-owed' : ''}`}>
           <span>Χρωστάει</span>
           <strong className="adm-num">{money(owed)}</strong>
@@ -121,18 +128,20 @@ const ClientDetail = ({ client, onBack, onEdit, refreshKey }) => {
         </Block>
       ) : null}
 
-      <Block title="Πληρωμές" onAdd={() => onEdit({ table: 'payments', record: null, preset })} addLabel="Νέα πληρωμή">
-        {mine.length === 0 ? <Empty /> : null}
-        {mine.map((p) => (
-          <Line
-            key={p.id}
-            main={<span className="adm-num">{money(p.amount)}</span>}
-            sub={[p.description, p.paid_on ? date(p.paid_on) : null].filter(Boolean).join(' · ') || null}
-            side={<span className={`adm-chip ${p.received === false ? 'adm-chip--no' : 'adm-chip--yes'}`}>{p.received === false ? 'Χρωστάει' : 'Πληρώθηκε'}</span>}
-            onClick={() => onEdit({ table: 'payments', record: p })}
-          />
-        ))}
-      </Block>
+      {sponsored.length && mine.length === 0 ? null : (
+        <Block title="Πληρωμές" onAdd={() => onEdit({ table: 'payments', record: null, preset })} addLabel="Νέα πληρωμή">
+          {mine.length === 0 ? <Empty /> : null}
+          {mine.map((p) => (
+            <Line
+              key={p.id}
+              main={<span className="adm-num">{money(p.amount)}</span>}
+              sub={[p.description, p.paid_on ? date(p.paid_on) : null].filter(Boolean).join(' · ') || null}
+              side={<span className={`adm-chip ${p.received === false ? 'adm-chip--no' : 'adm-chip--yes'}`}>{p.received === false ? 'Χρωστάει' : 'Πληρώθηκε'}</span>}
+              onClick={() => onEdit({ table: 'payments', record: p })}
+            />
+          ))}
+        </Block>
+      )}
 
       {renewals.length ? (
         <Block title="Ανανεώσεις" onAdd={() => onEdit({ table: 'services', record: null, preset })}>

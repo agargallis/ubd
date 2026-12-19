@@ -83,20 +83,22 @@ const Clients = ({ clients, onOpenClient, onEdit, refreshKey }) => {
                     </span>
                   </span>
                   <dl className="adm-ccard__facts">
-                    <div>
-                      <dt>Έδωσε</dt>
-                      <dd className="adm-num">{paid ? money(paid) : '—'}</dd>
-                    </div>
+                    {sponsored.length ? (
+                      // A sponsored client gives nothing: UBD gives. The sponsorship takes this row.
+                      <div>
+                        <dt>Χορηγία UBD</dt>
+                        <dd className="adm-num adm-sponsor">{gave ? money(gave) : 'Ναι'}</dd>
+                      </div>
+                    ) : (
+                      <div>
+                        <dt>Έδωσε</dt>
+                        <dd className="adm-num">{paid ? money(paid) : '—'}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt>Χρωστάει</dt>
                       <dd className={`adm-num${owed ? ' adm-owed' : ''}`}>{owed ? money(owed) : 'Όχι!'}</dd>
                     </div>
-                    {sponsored.length ? (
-                      <div>
-                        <dt>Χορηγία</dt>
-                        <dd className="adm-num adm-sponsor">{gave ? money(gave) : 'Ναι'}</dd>
-                      </div>
-                    ) : null}
                     <div>
                       <dt>Τηλέφωνο</dt>
                       <dd>
