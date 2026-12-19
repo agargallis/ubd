@@ -16,7 +16,7 @@ const NAV = [
   { key: 'clients', label: 'Πελάτες', icon: Users, page: Clients },
   { key: 'domains', label: 'Domains', icon: Globe, page: Domains },
   { key: 'paths', label: 'Admin paths', icon: KeyRound, page: Paths },
-  { key: 'accounts', label: 'Supabase και Resend', icon: Server, page: Accounts },
+  { key: 'accounts', label: 'Supabase, Resend και Formspree', icon: Server, page: Accounts },
   { key: 'prospects', label: 'Πιθανοί πελάτες', icon: PhoneCall, page: Prospects },
   { key: 'ideas', label: 'Ιδέες', icon: Lightbulb, page: Ideas },
   { key: 'projects', label: 'Τα projects μου', icon: FolderGit2, page: Projects },

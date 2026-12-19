@@ -24,7 +24,7 @@ export const IDEA_STATUS = [
   { value: 'live', label: 'Ενεργή' },
 ];
 
-export const PROVIDERS = ['Supabase', 'Resend', 'Vercel', 'Netlify', 'Hostinger', 'GitHub', 'Google', 'Άλλο'].map((p) => ({ value: p, label: p }));
+export const PROVIDERS = ['Supabase', 'Resend', 'Formspree', 'Vercel', 'Netlify', 'Hostinger', 'GitHub', 'Google', 'Άλλο'].map((p) => ({ value: p, label: p }));
 
 export const labelOf = (options, value) => options.find((o) => o.value === value)?.label ?? value ?? '';
 
