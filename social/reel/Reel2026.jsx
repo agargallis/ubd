@@ -328,6 +328,52 @@ const SceneOutro = ({ t }) => {
   );
 };
 
+/* ---------- cover: title, an iPhone with a site, every client's logo around it ---------- */
+export const ReelCover = () => {
+  const frames = CLIPS.eprepe || Object.values(CLIPS)[0];
+  return (
+    <div className="reel reel-cover" style={{ '--gx': '50%', '--gy': '30%' }}>
+      <div className="reel__bg" />
+      <div className="reel__dots" />
+      <img src={LOGO_URL} alt="" className="reel-cover__logo" />
+      <h1 className="reel-cover__title">
+        <span>Τι φτιάξαμε</span>
+        <span>
+          το <strong>2026</strong>
+        </span>
+      </h1>
+      <div className="reel-cover__stage">
+        {ITEMS.map((p, i) => {
+          // six on each side, on an arc around the phone
+          const side = i % 2 ? 1 : -1;
+          const k = Math.floor(i / 2);
+          const a = ((-60 + k * 24) * Math.PI) / 180;
+          return (
+            <span
+              key={p.project}
+              className="reel-cover__logo-dot"
+              style={{ transform: `translate(${side * Math.cos(a) * 415}px, ${Math.sin(a) * 345}px) scale(${1 - Math.abs(k - 2.5) * 0.06})` }}
+            >
+              {p.logo ? <img src={p.logo} alt="" /> : null}
+            </span>
+          );
+        })}
+        <div className="reel-phone reel-cover__phone">
+          <span className="reel-phone__btn is-action" />
+          <span className="reel-phone__btn is-up" />
+          <span className="reel-phone__btn is-down" />
+          <span className="reel-phone__btn is-power" />
+          <div className="reel-phone__screen">
+            <div className="reel-screen">{frames ? <ClipScreen frames={frames} local={0.2} /> : null}</div>
+            <span className="reel-phone__island" />
+          </div>
+        </div>
+      </div>
+      <div className="reel-site reel-cover__site">{REEL_2026.site}</div>
+    </div>
+  );
+};
+
 const Reel2026 = ({ t }) => {
   const cue = CUES.find((c) => t >= c.start && t < c.end);
   return (

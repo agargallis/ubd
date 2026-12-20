@@ -1,6 +1,7 @@
 // Renders the animated reel to social/output/reel-<id>.mp4 (1080×1920, 30 fps).
 // Usage: npm run reel              (whole reel)
 //        npm run reel -- 2026 12   (only a still of second 12, for checking; 12,30,61 for several)
+//        npm run reel -- 2026 cover (the cover image)
 //        npm run reel -- 2026 sound (only redo the sound of the rendered video)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ const browser = await puppeteer.launch({ executablePath, headless: 'new', args: 
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-  await page.goto(`${baseUrl}?reel=${id}`, { waitUntil: 'networkidle0' });
+  await page.goto(`${baseUrl}?reel=${id}${still === 'cover' ? '&cover' : ''}`, { waitUntil: 'networkidle0' });
   await page.evaluate(async () => {
     await document.fonts.ready;
     await window.__REEL_IMAGES;
@@ -53,7 +54,12 @@ try {
     fs.rmSync(wav);
   };
 
-  if (still === 'sound') {
+  if (still === 'cover') {
+    const file = path.join(outputDir, `reel-${id}-cover.png`);
+    await page.evaluate(() => window.__setFrame(0));
+    await page.screenshot({ path: file });
+    console.log('✓', path.relative(process.cwd(), file));
+  } else if (still === 'sound') {
     const file = path.join(outputDir, `reel-${id}.mp4`);
     addSound(file);
     console.log('✓ sound →', path.relative(process.cwd(), file));
