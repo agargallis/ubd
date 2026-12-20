@@ -1,6 +1,6 @@
 // Renders the animated reel to social/output/reel-<id>.mp4 (1080×1920, 30 fps).
 // Usage: npm run reel              (whole reel)
-//        npm run reel -- 2026 12   (only a still of second 12, for checking)
+//        npm run reel -- 2026 12   (only a still of second 12, for checking; 12,30,61 for several)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -38,10 +38,12 @@ try {
   fs.mkdirSync(outputDir, { recursive: true });
 
   if (still !== undefined) {
-    const file = path.join(outputDir, `reel-${id}-${still}s.png`);
-    await page.evaluate((f) => window.__setFrame(f), Math.round(Number(still) * fps));
-    await page.screenshot({ path: file });
-    console.log('✓', path.relative(process.cwd(), file));
+    for (const sec of still.split(',')) {
+      const file = path.join(outputDir, `reel-${id}-${sec}s.png`);
+      await page.evaluate((f) => window.__setFrame(f), Math.round(Number(sec) * fps));
+      await page.screenshot({ path: file });
+      console.log('✓', path.relative(process.cwd(), file));
+    }
   } else {
     const framesDir = fs.mkdtempSync(path.join(outputDir, `.frames-${id}-`));
     const total = Math.round(fps * duration);

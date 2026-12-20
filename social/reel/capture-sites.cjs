@@ -1,76 +1,119 @@
-// Records each project's site as a phone scroll, frame by frame, into
-// social/assets/reel-clips/<id>/NNN.jpg (gitignored). Every site runs locally from its repo.
-// Usage: REPOS=/home/user node social/reel/capture-sites.cjs [id]
+// Records each client's live site as a phone scroll, frame by frame, into
+// social/assets/reel-clips/<id>/NNN.jpg (gitignored).
+// Usage: node social/reel/capture-sites.cjs [id]
 const { chromium } = require('playwright');
-const { spawn, execFileSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const REPOS = process.env.REPOS || '/home/user';
 const OUT = path.join(__dirname, '../assets/reel-clips');
-const MOCK = path.join(__dirname, '../assets/reel-mock');
 const FPS = 30;
 const LENGTH = 4.8; // seconds per clip: hold, scroll, hold
-const HOLD = 0.6;
+const HOLD = 0.7;
+const HERO = path.join(__dirname, 'eprepe-hero.mp4');
 
-// [id, repo dir, how far to scroll (css px)]
+// [id, live url, how far to scroll (css px)]
 const SITES = [
-  ['aspro-provato', 'aspro-provato', 900],
-  ['eprepe', 'eprepe', 1500],
-  ['liotrivi', 'liotrivi', 1500],
-  ['giafaliscar', 'giafalis', 1500],
-  ['jim-vlachos', 'jim-vlachos', 1500],
-  ['metaxu-mas', 'agargallis/metaxumas', 1500],
-  ['noobs', 'noobsbc', 1500],
-  ['mathletes', 'mathletes', 1400],
-  ['koulis', 'barbershop-booking/frontend', 640],
-  ['leader', 'leader-removals', 1500],
+  ['aspro-provato', 'https://aspro-provato.gr/', 260],
+  ['eprepe', 'https://eprepe-salamina.gr/', 1500],
+  ['liotrivi', 'https://liotriviperisteri.gr/', 1500],
+  ['giafaliscar', 'https://giafaliscar.gr/', 1000],
+  ['jim-vlachos', 'https://jimvlachos.gr/', 700],
+  ['metaxu-mas', 'https://metaxumas.gr/', 1500],
+  ['noobs', 'https://noobs.gr/', 1500],
+  ['mathletes', 'https://www.mathletes.gr/', 1400],
+  ['koulis', 'https://koulis80.gr/', 900],
+  ['leader', 'https://metakomizete.gr/', 800],
 ];
 
-// Koulis reads its barbers from Supabase; serve the real five from the shop's own screenshot.
-const KOULIS_BARBERS = ['Κούλης', 'Στάθης', 'Άλκης', 'Αθηνά', 'Γιώργος'].map((name, i) => ({
-  id: i + 1, name, name_en: name, image_url: `/__mock/b${i + 1}.jpg`, is_active: true, active: true,
-  is_partner: false, display_order: i + 1, sort_order: i + 1, service_ids: [],
-}));
+const VCACHE = path.join(require('os').tmpdir(), 'reel-video-cache');
+function h264(u) {
+  fs.mkdirSync(VCACHE, { recursive: true });
+  const key = path.join(VCACHE, Buffer.from(u).toString('base64url').slice(-80));
+  if (!fs.existsSync(key + '.mp4')) {
+    execFileSync('curl', ['-sfL', '--max-time', '120', '-o', key + '.src', u]);
+    const codec = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', key + '.src']).toString().trim();
+    if (codec === 'h264') fs.renameSync(key + '.src', key + '.mp4');
+    else execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', key + '.src', '-an', '-vf', 'scale=1280:-2', '-c:v', 'libx264', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', key + '.mp4']);
+  }
+  return fs.readFileSync(key + '.mp4');
+}
+
+// Answer range requests too, or the browser can't seek the video frame by frame.
+function serveVideo(route, buf) {
+  const m = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range || '');
+  if (!m) return route.fulfill({ status: 200, contentType: 'video/mp4', headers: { 'accept-ranges': 'bytes' }, body: buf });
+  const a = +m[1];
+  const b = m[2] ? Math.min(+m[2], buf.length - 1) : buf.length - 1;
+  return route.fulfill({
+    status: 206,
+    contentType: 'video/mp4',
+    headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${a}-${b}/${buf.length}` },
+    body: buf.subarray(a, b + 1),
+  });
+}
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
+// Every image in view (and lazy ones about to be) has finished loading.
+const imagesSettled = (page) =>
+  page
+    .waitForFunction(
+      () =>
+        [...document.images].every((img) => {
+          const r = img.getBoundingClientRect();
+          const near = r.bottom > -window.innerHeight && r.top < window.innerHeight * 2;
+          return !near || (img.complete && img.naturalWidth > 0) || img.loading === 'lazy' && !img.currentSrc;
+        }),
+      null,
+      { timeout: 8000 }
+    )
+    .catch(() => {});
+
 (async () => {
   const only = process.argv[2];
   const browser = await chromium.launch();
-  let port = 5400;
-  for (const [id, repo, distance] of SITES) {
+  for (const [id, url, distance] of SITES) {
     if (only && id !== only) continue;
-    port += 1;
-    const dir = path.join(REPOS, repo);
-    const env = { ...process.env, VITE_SUPABASE_URL: 'https://demo.supabase.co', VITE_SUPABASE_ANON_KEY: 'demo' };
-    const vite = spawn(path.join(dir, 'node_modules/.bin/vite'), ['--port', String(port), '--strictPort', '--host', '127.0.0.1'], { cwd: dir, detached: true, env });
-    let log = '';
-    vite.stdout.on('data', (d) => (log += d));
-    vite.stderr.on('data', (d) => (log += d));
     try {
-      for (let i = 0; i < 60 && !/Local:/.test(log); i++) await wait(500);
       const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1.4, isMobile: true, hasTouch: true, locale: 'el-GR' });
-      // imgur refuses headless Chrome; fetch those images with curl instead.
-      await ctx.route(/i\.imgur\.com|images\.unsplash\.com/, async (route) => {
+      // imgur refuses headless Chrome; fetch those images with curl instead (cached).
+      const cache = new Map();
+      await ctx.route(/i\.imgur\.com/, async (route) => {
+        const u = route.request().url();
         try {
-          const body = execFileSync('curl', ['-sfL', '--max-time', '20', route.request().url()], { maxBuffer: 64 << 20 });
-          await route.fulfill({ status: 200, body });
+          if (!cache.has(u)) cache.set(u, execFileSync('curl', ['-sfL', '--max-time', '20', u], { maxBuffer: 64 << 20 }));
+          await route.fulfill({ status: 200, body: cache.get(u) });
         } catch {
           await route.abort();
         }
       });
-      await ctx.route(/demo\.supabase\.co/, (route) => {
-        const url = route.request().url();
-        const body = id === 'koulis' && /\/rest\/v1\/barbers/.test(url) && !/is_partner=eq\.true/.test(url) ? KOULIS_BARBERS : [];
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+      // Vimeo puts headless Chrome behind a Cloudflare check, so the Eprepe hero
+      // shows the same footage from the site's repo instead, stepped frame by frame.
+      await ctx.route(/player\.vimeo\.com/, (route) =>
+        route.request().url().endsWith('/__hero.mp4')
+          ? serveVideo(route, fs.readFileSync(HERO))
+          : route.fulfill({
+              status: 200,
+              contentType: 'text/html',
+              body: '<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:cover}</style><video src="/__hero.mp4" muted playsinline preload="auto"></video>',
+            })
+      );
+      // Site videos in HEVC (iPhone footage) don't decode in this Chromium; serve an H.264 copy.
+      await ctx.route(/\.(mp4|mov)(\?|$)/i, async (route) => {
+        const u = route.request().url();
+        if (u.includes('player.vimeo.com')) return route.fallback();
+        try {
+          await serveVideo(route, h264(u));
+        } catch {
+          await route.continue();
+        }
       });
-      await ctx.route(/\/__mock\//, (route) => route.fulfill({ path: path.join(MOCK, path.basename(new URL(route.request().url()).pathname)) }));
-
       const page = await ctx.newPage();
-      await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load', timeout: 60000 });
-      await wait(7000);
+      await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+      await wait(6000);
+
       const accept = async () => {
         for (const label of [/^Αποδοχή όλων$/i, /^Αποδοχή$/i, /Accept all/i, /^Accept$/i]) {
           const b = page.getByRole('button', { name: label }).first();
@@ -84,12 +127,29 @@ const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
       };
       await accept();
       await page.addStyleTag({ content: 'html, body { scroll-behavior: auto !important; }' });
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await wait(4000);
-      await accept();
 
+      // Warm-up pass: walk the whole stretch slowly so every lazy image and section loads.
       const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
       const target = Math.min(distance, max);
+      for (let y = 0; y <= target + 900; y += 250) {
+        await page.evaluate((v) => window.scrollTo(0, v), y);
+        await wait(250);
+        await imagesSettled(page);
+      }
+      // Images whose host is gone (e.g. the basketaki CDN) show alt text; blank them instead.
+      await page.evaluate(() => {
+        for (const img of document.images)
+          if (img.complete && !img.naturalWidth && img.src) {
+            img.alt = '';
+            img.removeAttribute('srcset');
+            img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+          }
+      });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await wait(2500);
+      await accept();
+      await imagesSettled(page);
+
       const dirOut = path.join(OUT, id);
       fs.rmSync(dirOut, { recursive: true, force: true });
       fs.mkdirSync(dirOut, { recursive: true });
@@ -98,18 +158,35 @@ const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
         const t = f / FPS;
         const y = Math.round(ease(Math.min(1, Math.max(0, (t - HOLD) / (LENGTH - 2 * HOLD)))) * target);
         await page.evaluate((v) => window.scrollTo(0, v), y);
-        await wait(25);
+        // Step every video to the clip's own clock, so it plays at true speed.
+        for (const fr of page.frames()) {
+          await Promise.race([
+            fr.evaluate(
+              (sec) =>
+                new Promise((ok) => {
+                  const vs = [...document.querySelectorAll('video')].filter((v) => v.readyState > 0 && v.duration && v.seekable.length);
+                  if (!vs.length) return ok();
+                  let left = vs.length;
+                  for (const v of vs) {
+                    v.pause();
+                    v.onseeked = () => --left || ok();
+                    v.currentTime = sec % v.duration;
+                  }
+                  setTimeout(ok, 600);
+                }),
+              t
+            ).catch(() => {}),
+            wait(800),
+          ]);
+        }
+        await wait(30);
         if (f % 20 === 0 && (await accept())) await page.evaluate((v) => window.scrollTo(0, v), y);
-        await page.screenshot({ path: path.join(dirOut, `${String(f).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 80 });
+        await page.screenshot({ path: path.join(dirOut, `${String(f).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 82 });
       }
       console.log('✓', id, `${total} frames, scrolled ${target}px`);
       await ctx.close();
     } catch (e) {
-      console.log('✗', id, e.message.split('\n')[0], log.slice(-300));
-    } finally {
-      try {
-        process.kill(-vite.pid);
-      } catch {}
+      console.log('✗', id, e.message.split('\n')[0]);
     }
   }
   await browser.close();

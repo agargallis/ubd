@@ -55,6 +55,61 @@ const presence = (t, i) => {
   return { inP, outP, on: t > s - SWAP / 2 && t < s + P + SWAP / 2 };
 };
 
+// Continuous position along the projects: 0 at the first, 1 at the second… smooth through each swap.
+const cursorAt = (t) => {
+  const raw = (t - INTRO_END) / P;
+  const i = clamp(Math.floor(raw), 0, ITEMS.length - 1);
+  const s = projectStart(i);
+  return i + easeInOut(prog(t, s + P - SWAP / 2, s + P + SWAP / 2)) * (i < ITEMS.length - 1 ? 1 : 0);
+};
+
+/* ---------- the strip of logos: first → last ---------- */
+const STEP = 150;
+const Filmstrip = ({ cursor, extra = false, extraIn = 0, extraPulse = 0 }) => {
+  const count = ITEMS.length + (extra ? 1 : 0);
+  return (
+    <div className="reel-strip">
+      <div className="reel-strip__track" style={{ transform: `translateX(${-cursor * STEP}px)` }}>
+        <span className="reel-strip__line" style={{ width: (count - 1) * STEP }} />
+        <span className="reel-strip__line is-fill" style={{ width: clamp(cursor, 0, count - 1) * STEP }} />
+        {ITEMS.map((item, k) => {
+          const d = Math.abs(k - cursor);
+          const near = clamp(1 - d);
+          const past = k <= cursor + 0.5;
+          return (
+            <span
+              key={item.project}
+              className="reel-strip__logo"
+              style={{
+                left: k * STEP,
+                transform: `translate(-50%, -50%) scale(${lerp(0.62, 1.35, near)})`,
+                opacity: past ? 1 : lerp(0.5, 1, near),
+                zIndex: Math.round(near * 10),
+                boxShadow: `0 0 0 ${lerp(3, 6, near)}px rgba(0, 151, 178, ${lerp(0.18, 0.45, near)}), 0 ${lerp(8, 24, near)}px ${lerp(20, 50, near)}px rgba(13, 34, 55, ${lerp(0.08, 0.2, near)})`,
+              }}
+            >
+              {item.logo ? <img src={item.logo} alt={item.name} /> : null}
+            </span>
+          );
+        })}
+        {extra ? (
+          <span
+            className="reel-strip__logo reel-strip__next"
+            style={{
+              left: ITEMS.length * STEP,
+              opacity: extraIn,
+              transform: `translate(-50%, -50%) scale(${lerp(0.6, 1.5, clamp(1 - Math.abs(ITEMS.length - cursor))) * (1 + extraPulse * 0.05)})`,
+            }}
+          >
+            <span className="reel-strip__ring" style={{ transform: `scale(${1 + extraPulse * 0.35})`, opacity: 1 - extraPulse }} />
+            ?
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+};
+
 /* ---------- subtitles ---------- */
 const Subtitle = ({ t, cue }) => {
   const words = cue.text.split(' ');
@@ -157,48 +212,16 @@ const SocialScreen = ({ item, local }) => (
 const SceneProjects = ({ t }) => {
   const o = windowed(t, INTRO_END - 0.4, OUTRO + 0.4, 0.5);
   if (o <= 0) return null;
-  const idx = clamp(Math.round((t - INTRO_END - P / 2) / P), 0, ITEMS.length - 1);
+  const idx = clamp(Math.round(cursorAt(t)), 0, ITEMS.length - 1);
   const phoneIn = easeOut(prog(t, INTRO_END - 0.4, INTRO_END + 0.5));
-  const fill = easeInOut(clamp((t - INTRO_END) / (ITEMS.length * P - P / 2)));
 
   return (
     <div className="reel-scene reel-projects" style={{ opacity: o }}>
-      <div className="reel-progress">
-        <div className="reel-progress__count">
-          <strong>{pad(idx + 1)}</strong>
-          <span>/ {pad(ITEMS.length)}</span>
-        </div>
-        <div className="reel-progress__bar">
-          <span className="reel-progress__fill" style={{ width: `${fill * 100}%` }} />
-          {ITEMS.map((p, i) => (
-            <span key={p.project} className={`reel-progress__dot${i <= idx ? ' is-on' : ''}`} style={{ left: `${(i / (ITEMS.length - 1)) * 100}%` }} />
-          ))}
-        </div>
-        <div className="reel-progress__ends">
-          <span>Το πρώτο</span>
-          <span>Το τελευταίο</span>
-        </div>
+      <div className="reel-count">
+        <strong>{pad(idx + 1)}</strong>
+        <span>/ {pad(ITEMS.length)}</span>
       </div>
-
-      <div className="reel-badges">
-        {ITEMS.map((item, i) => {
-          const { inP, outP, on } = presence(t, i);
-          if (!on) return null;
-          const pop = i === 0 ? backOut(prog(t, INTRO_END - 0.3, INTRO_END + 0.4)) : backOut(clamp(inP));
-          return (
-            <span
-              key={item.project}
-              className="reel-badge"
-              style={{
-                opacity: Math.min(inP, 1 - outP) * (i === 0 ? clamp(pop) : 1),
-                transform: `scale(${lerp(0.6, 1, clamp(pop)) * lerp(1, 0.8, outP)}) rotate(${(1 - clamp(inP)) * -12}deg)`,
-              }}
-            >
-              {item.logo ? <img src={item.logo} alt={item.name} /> : null}
-            </span>
-          );
-        })}
-      </div>
+      <Filmstrip cursor={cursorAt(t)} />
 
       <div className="reel-phone" style={{ transform: `translateY(${(1 - phoneIn) * 240}px)` }}>
         <div className="reel-phone__screen">
@@ -211,10 +234,9 @@ const SceneProjects = ({ t }) => {
                 key={item.project}
                 className="reel-screen"
                 style={{
-                  opacity: inP * (1 - outP),
                   zIndex: i,
-                  transform: `translateY(${(1 - inP) * 60}px) scale(${lerp(1.06, 1, inP) * lerp(1, 0.94, outP)})`,
-                  filter: `blur(${(1 - inP) * 8 + outP * 8}px)`,
+                  // Swipe: the next site slides in from the right as the strip moves.
+                  transform: `translateX(${((1 - inP) - outP) * 104}%)`,
                 }}
               >
                 {item.screen && CLIPS[item.screen] ? <ClipScreen frames={CLIPS[item.screen]} local={local} /> : <SocialScreen item={item} local={local} />}
@@ -256,45 +278,25 @@ const SceneThanks = ({ t }) => {
 };
 
 /* ---------- 2027… μήπως ήρθε η δική σου ώρα; ---------- */
-const TICKS = Array.from({ length: 60 }, (_, i) => i);
+// The strip comes back, runs past the last client to an empty 14th place: the next one.
 const SceneOutro = ({ t }) => {
   const s = FINAL;
-  const o = prog(t, s - 0.1, s + 0.5);
+  const o = prog(t, s - 0.2, s + 0.5);
   if (o <= 0) return null;
-  const clockIn = backOut(prog(t, s + 1.3, s + 2.1));
-  const ticks = prog(t, s + 1.4, s + 2.4);
-  // The hand sweeps up to twelve and settles: it's time.
-  const sweep = easeInOut(prog(t, s + 1.6, s + 3.4));
-  const tick = Math.sin(prog(t, s + 3.4, s + 3.8) * Math.PI) * 6;
-  const hand = lerp(-210, 0, sweep) + tick;
-  const site = easeOut(prog(t, s + 3.6, s + 4.2));
+  const run = easeInOut(prog(t, s + 0.2, s + 2.4));
+  const cursor = lerp(ITEMS.length - 4, ITEMS.length, run);
+  const extraIn = easeOut(prog(t, s + 1.2, s + 2.0));
+  const pulse = (((t - (s + 2.4)) % 1.2) + 1.2) % 1.2 / 1.2;
+  const logo = easeOut(prog(t, s + 0.1, s + 0.8));
+  const site = easeOut(prog(t, s + 3.0, s + 3.6));
   return (
     <div className="reel-scene reel-outro" style={{ opacity: o }}>
-      <Year t={t} from={2026} to={2027} at={s + 0.4} size={230} />
-      <div className="reel-clock" style={{ opacity: clamp(clockIn), transform: `scale(${lerp(0.7, 1, clamp(clockIn))})` }}>
-        <svg viewBox="-300 -300 600 600">
-          <circle r="285" className="reel-clock__face" />
-          {TICKS.map((i) => (
-            <line
-              key={i}
-              x1="0"
-              x2="0"
-              y1={-262}
-              y2={i % 5 === 0 ? -228 : -246}
-              className={i % 5 === 0 ? 'reel-clock__tick is-hour' : 'reel-clock__tick'}
-              transform={`rotate(${i * 6})`}
-              style={{ opacity: i / 60 <= ticks ? 1 : 0 }}
-            />
-          ))}
-          <g transform={`rotate(${hand})`}>
-            <line x1="0" y1="30" x2="0" y2="-215" className="reel-clock__hand" />
-            <circle cy="-215" r="12" className="reel-clock__tip" />
-          </g>
-          <circle r="16" className="reel-clock__pin" />
-        </svg>
-        <img src={LOGO_URL} alt="" className="reel-clock__logo" />
+      <img src={LOGO_URL} alt="" className="reel-logo" style={{ opacity: logo, transform: `translateY(${(1 - logo) * -20}px)` }} />
+      <Year t={t} from={2026} to={2027} at={s + 0.5} size={250} />
+      <div className="reel-outro__strip">
+        <Filmstrip cursor={cursor} extra extraIn={extraIn} extraPulse={t > s + 2.4 ? pulse : 0} />
       </div>
-      <div className="reel-site" style={{ opacity: site, transform: `translateY(${(1 - site) * 20}px)` }}>
+      <div className="reel-site" style={{ opacity: site, transform: `translateY(${(1 - site) * 20}px) scale(${1 + Math.sin(Math.max(0, t - s - 3.6) * 4) * 0.02})` }}>
         {REEL_2026.site}
       </div>
     </div>
