@@ -352,7 +352,7 @@ export const ReelCover = () => {
             <span
               key={p.project}
               className="reel-cover__logo-dot"
-              style={{ transform: `translate(${side * Math.cos(a) * 415}px, ${Math.sin(a) * 345}px) scale(${1 - Math.abs(k - 2.5) * 0.06})` }}
+              style={{ transform: `translate(${side * Math.cos(a) * 365}px, ${Math.sin(a) * 300}px) scale(${1 - Math.abs(k - 2.5) * 0.06})` }}
             >
               {p.logo ? <img src={p.logo} alt="" /> : null}
             </span>
