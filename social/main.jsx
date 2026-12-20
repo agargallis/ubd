@@ -5,7 +5,7 @@ import '@/styles/luxury.css';
 import './social.css';
 import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
-import Reel2026, { reelImages, registerSize, REEL_DURATION } from './reel/Reel2026';
+import Reel2026, { reelImages, REEL_DURATION } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
 
 const params = new URLSearchParams(window.location.search);
@@ -43,17 +43,14 @@ if (reelId) {
     new Promise((resolve) => {
       show(frame / REEL_2026.fps);
       // Text that shows up for the first time may still be fetching its font.
-      document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const images = [...document.images].map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {})));
+      Promise.all([document.fonts.ready, ...images]).then(() => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
   // Warm every image up front so no frame catches one half-loaded.
   window.__REEL_IMAGES = Promise.all(
     reelImages().map((src) => new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => {
-        registerSize(src, img.naturalWidth, img.naturalHeight);
-        resolve();
-      };
-      img.onerror = resolve;
+      img.onload = img.onerror = resolve;
       img.src = src;
     }))
   );

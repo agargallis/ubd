@@ -6,3 +6,6 @@ dist
 
 # Rendered Instagram posts
 social/output
+
+# Reel site captures (regenerate with social/reel/capture-sites.cjs)
+social/assets/reel-clips/
