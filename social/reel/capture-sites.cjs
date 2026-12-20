@@ -12,18 +12,17 @@ const LENGTH = 4.8; // seconds per clip: hold, scroll, hold
 const HOLD = 0.7;
 const HERO = path.join(__dirname, 'eprepe-hero.mp4');
 
-// [id, live url, how far to scroll (css px)]
+// [id, live url, how far to scroll (css px), { hold: seconds at the top, clock: step the page's own time }]
 const SITES = [
-  ['aspro-provato', 'https://aspro-provato.gr/', 260],
-  ['eprepe', 'https://eprepe-salamina.gr/', 1500],
+  ['eprepe', 'https://eprepe-salamina.gr/', 1300, { hold: 2.0 }],
   ['liotrivi', 'https://liotriviperisteri.gr/', 1500],
   ['giafaliscar', 'https://giafaliscar.gr/', 1000],
   ['jim-vlachos', 'https://jimvlachos.gr/', 700],
   ['metaxu-mas', 'https://metaxumas.gr/', 1500],
-  ['noobs', 'https://noobs.gr/', 1500],
+  ['noobs', 'https://noobs.gr/', 330],
   ['mathletes', 'https://www.mathletes.gr/', 1400],
   ['koulis', 'https://koulis80.gr/', 900],
-  ['leader', 'https://metakomizete.gr/', 420],
+  ['leader', 'https://metakomizete.gr/', 420, { clock: true }],
 ];
 
 const VCACHE = path.join(require('os').tmpdir(), 'reel-video-cache');
@@ -74,7 +73,7 @@ const imagesSettled = (page) =>
 (async () => {
   const only = process.argv[2];
   const browser = await chromium.launch();
-  for (const [id, url, distance] of SITES) {
+  for (const [id, url, distance, opts = {}] of SITES) {
     if (only && id !== only) continue;
     try {
       const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1.4, isMobile: true, hasTouch: true, locale: 'el-GR' });
@@ -111,6 +110,8 @@ const imagesSettled = (page) =>
         }
       });
       const page = await ctx.newPage();
+      // Pages animated in JS (the Leader 3D truck) get a fake clock, advanced exactly one frame per shot.
+      if (opts.clock) await page.clock.install();
       await page.goto(url, { waitUntil: 'load', timeout: 60000 });
       await wait(6000);
 
@@ -153,10 +154,12 @@ const imagesSettled = (page) =>
       const dirOut = path.join(OUT, id);
       fs.rmSync(dirOut, { recursive: true, force: true });
       fs.mkdirSync(dirOut, { recursive: true });
+      if (opts.clock) await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
       const total = Math.round(LENGTH * FPS);
       for (let f = 0; f < total; f++) {
         const t = f / FPS;
-        const y = Math.round(ease(Math.min(1, Math.max(0, (t - HOLD) / (LENGTH - 2 * HOLD)))) * target);
+        const start = opts.hold ?? HOLD;
+        const y = Math.round(ease(Math.min(1, Math.max(0, (t - start) / (LENGTH - start - HOLD)))) * target);
         await page.evaluate((v) => window.scrollTo(0, v), y);
         // Step every video to the clip's own clock, so it plays at true speed.
         for (const fr of page.frames()) {
@@ -179,10 +182,22 @@ const imagesSettled = (page) =>
             wait(800),
           ]);
         }
+        if (opts.clock) await page.clock.runFor(1000 / FPS);
         await wait(30);
         if (f % 20 === 0 && (await accept())) await page.evaluate((v) => window.scrollTo(0, v), y);
         await page.screenshot({ path: path.join(dirOut, `${String(f).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 82 });
       }
+      // A WebGL canvas can be caught mid-clear: such a frame is far lighter than its neighbours.
+      const file = (f) => path.join(dirOut, `${String(f).padStart(3, '0')}.jpg`);
+      let fixed = 0;
+      for (let f = 1; f < total - 1; f++) {
+        const [a, b, c] = [f - 1, f, f + 1].map((k) => fs.statSync(file(k)).size);
+        if (b < 0.8 * Math.min(a, c)) {
+          fs.copyFileSync(file(f - 1), file(f));
+          fixed++;
+        }
+      }
+      if (fixed) console.log('  replaced', fixed, 'blank frames');
       console.log('✓', id, `${total} frames, scrolled ${target}px`);
       await ctx.close();
     } catch (e) {

@@ -3242,7 +3242,7 @@ img.social-box__mark {
 .reel-year__ghost { visibility: hidden; }
 .is-accent { color: var(--accent); }
 
-.reel-intro-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; width: 900px; margin-top: -180px; }
+.reel-intro-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; width: 780px; margin-top: -180px; }
 .reel-dot-logo, .reel-ring__logo, .reel-tag__logo, .reel-ig__avatar {
   display: grid; place-items: center; border-radius: 999px; overflow: hidden; background: #fff;
   border: 3px solid rgba(0, 151, 178, .35); box-shadow: 0 10px 30px rgba(13, 34, 55, .12);

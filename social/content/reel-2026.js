@@ -11,7 +11,6 @@ export const REEL_2026 = {
   ],
   perProject: 4.2,
   projects: [
-    { project: 'Άσπρο Πρόβατο Κρεατοφαγείον', name: 'Άσπρο Πρόβατο', screen: 'aspro-provato', text: 'Η αρχή μας, σε ένα από τα καλύτερα κρεατοφαγεία του Αιγαλέου!', accent: ['αρχή', 'μας,'] },
     { project: 'Έπρεπε', name: 'Έπρεπε', screen: 'eprepe', text: 'Το μαγευτικό Μπλε Λιμανάκι & το Έπρεπε πήραν ψηφιακή εικόνα!', accent: ['ψηφιακή', 'εικόνα!'] },
     { project: 'Λιοτρίβι', name: 'Λιοτρίβι', screen: 'liotrivi', text: 'Το Λιοτρίβι είναι ορατό πρώτη φορά στην ιστορία του!', accent: ['ορατό', 'πρώτη', 'φορά'] },
     { project: 'Giafaliscar', name: 'Giafaliscar', screen: 'giafaliscar', text: 'Και ο Giafaliscar έγινε ορατός για πρώτη φορά!', accent: ['ορατός', 'πρώτη', 'φορά!'] },
