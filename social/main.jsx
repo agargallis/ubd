@@ -5,7 +5,7 @@ import '@/styles/luxury.css';
 import './social.css';
 import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
-import Reel2026, { reelImages } from './reel/Reel2026';
+import Reel2026, { reelImages, registerSize, REEL_DURATION } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
 
 const params = new URLSearchParams(window.location.search);
@@ -37,18 +37,23 @@ const appRoot = ReactDOM.createRoot(document.getElementById('root'));
 if (reelId) {
   // ?reel=2026[&t=12.5] — export-reel.mjs drives it frame by frame through __setFrame.
   window.__SOCIAL_SIZE = [1080, 1920];
-  window.__REEL = { fps: REEL_2026.fps, duration: REEL_2026.duration };
+  window.__REEL = { fps: REEL_2026.fps, duration: REEL_DURATION };
   const show = (t) => flushSync(() => appRoot.render(<Reel2026 t={t} />));
   window.__setFrame = (frame) =>
     new Promise((resolve) => {
       show(frame / REEL_2026.fps);
-      requestAnimationFrame(() => requestAnimationFrame(resolve));
+      // Text that shows up for the first time may still be fetching its font.
+      document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
   // Warm every image up front so no frame catches one half-loaded.
   window.__REEL_IMAGES = Promise.all(
     reelImages().map((src) => new Promise((resolve) => {
       const img = new Image();
-      img.onload = img.onerror = resolve;
+      img.onload = () => {
+        registerSize(src, img.naturalWidth, img.naturalHeight);
+        resolve();
+      };
+      img.onerror = resolve;
       img.src = src;
     }))
   );
