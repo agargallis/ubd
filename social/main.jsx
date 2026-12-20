@@ -3,7 +3,10 @@ import ReactDOM from 'react-dom/client';
 import '@/index.css';
 import '@/styles/luxury.css';
 import './social.css';
+import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
+import Reel2026, { reelImages } from './reel/Reel2026';
+import { REEL_2026 } from './content/reel-2026';
 
 const params = new URLSearchParams(window.location.search);
 const post = POSTS.find((item) => item.id === params.get('post'));
@@ -28,7 +31,31 @@ const Index = () => (
   </div>
 );
 
-ReactDOM.createRoot(document.getElementById('root')).render(post ? post.render(theme) : <Index />);
+const reelId = params.get('reel');
+const appRoot = ReactDOM.createRoot(document.getElementById('root'));
+
+if (reelId) {
+  // ?reel=2026[&t=12.5] — export-reel.mjs drives it frame by frame through __setFrame.
+  window.__SOCIAL_SIZE = [1080, 1920];
+  window.__REEL = { fps: REEL_2026.fps, duration: REEL_2026.duration };
+  const show = (t) => flushSync(() => appRoot.render(<Reel2026 t={t} />));
+  window.__setFrame = (frame) =>
+    new Promise((resolve) => {
+      show(frame / REEL_2026.fps);
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+  // Warm every image up front so no frame catches one half-loaded.
+  window.__REEL_IMAGES = Promise.all(
+    reelImages().map((src) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = img.onerror = resolve;
+      img.src = src;
+    }))
+  );
+  show(Number(params.get('t')) || 0);
+} else {
+  appRoot.render(post ? post.render(theme) : <Index />);
+}
 
 // The export script waits for this flag: fonts loaded, images settled,
 // entrance animations finished.
