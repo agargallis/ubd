@@ -5,17 +5,6 @@ import { SpotlightCard, SectionHeading, LUX_EASE } from '@/components/lux/Lux';
 
 export const PROJECTS = [
   {
-    title: 'Άσπρο Πρόβατο Κρεατοφαγείον',
-    image: 'https://i.imgur.com/8mTd5fq.png',
-    alt: 'Λογότυπο του εστιατορίου Άσπρο Πρόβατο',
-    imageLink: 'https://aspro-provato.gr',
-    links: [
-      { icon: <Instagram className="h-6 w-6" />, url: 'https://www.instagram.com/aspro_provato/', label: 'Instagram Page' },
-      { icon: <Globe className="h-6 w-6" />, url: 'https://aspro-provato.gr', label: 'Website Creation' },
-      { icon: <Search className="h-6 w-6" />, url: 'https://go.screenpal.com/watch/cT63Djnbmvl', label: 'Google My Business' },
-    ],
-  },
-  {
     title: 'Έπρεπε',
     image: 'https://i.imgur.com/y0MDg7Y.png',
     alt: 'Λογότυπο του εστιατορίου Έπρεπε',

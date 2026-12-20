@@ -8,8 +8,6 @@ insert into public.clients (name, business, website, logo, status, notes)
 select v.name, v.business, v.website, v.logo, 'active', v.notes
 from (
   values
-    ('Άσπρο Πρόβατο Κρεατοφαγείον', 'Εστιατόριο', 'https://aspro-provato.gr', 'https://i.imgur.com/8mTd5fq.png',
-     'Site, Instagram, Google My Business. Instagram: https://www.instagram.com/aspro_provato/'),
     ('Έπρεπε', 'Εστιατόριο', 'https://eprepe-salamina.gr', 'https://i.imgur.com/y0MDg7Y.png',
      'Site, Instagram, Google Profile. Instagram: https://www.instagram.com/eprepemplelimanaki/'),
     ('Λιοτρίβι', 'Κατάστημα', 'https://liotriviperisteri.gr', 'https://i.imgur.com/NzHvqVX.png',
