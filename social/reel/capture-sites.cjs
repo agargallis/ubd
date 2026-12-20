@@ -23,7 +23,7 @@ const SITES = [
   ['noobs', 'https://noobs.gr/', 1500],
   ['mathletes', 'https://www.mathletes.gr/', 1400],
   ['koulis', 'https://koulis80.gr/', 900],
-  ['leader', 'https://metakomizete.gr/', 800],
+  ['leader', 'https://metakomizete.gr/', 420],
 ];
 
 const VCACHE = path.join(require('os').tmpdir(), 'reel-video-cache');
