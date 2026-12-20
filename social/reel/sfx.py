@@ -1,0 +1,110 @@
+# Synthesizes the reel's UI sounds (whoosh, pop, tick, chime) into a stereo WAV.
+# Usage: python3 sfx.py cues.json duration out.wav
+# cues.json: [{"t": seconds, "kind": "whoosh" | "pop" | "tick" | "chime" | "bell", "pitch": optional ratio}]
+import json
+import sys
+import wave
+
+import numpy as np
+
+SR = 48000
+rng = np.random.default_rng(7)
+
+
+def env(n, attack, release):
+    t = np.arange(n) / SR
+    a = np.clip(t / max(attack, 1e-4), 0, 1)
+    return a * np.exp(-np.maximum(t - attack, 0) / release)
+
+
+def lowpass(x, cutoff):
+    # one-pole low-pass with a cutoff that may change per sample
+    cutoff = np.broadcast_to(cutoff, x.shape)
+    a = 1 - np.exp(-2 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc += a[i] * (x[i] - acc)
+        y[i] = acc
+    return y
+
+
+def whoosh(dur=0.75):
+    n = int(dur * SR)
+    t = np.linspace(0, 1, n)
+    noise = rng.standard_normal(n)
+    sweep = 250 + 1700 * np.sin(np.pi * t) ** 1.5  # filter opens and closes
+    soft = lowpass(lowpass(lowpass(noise, sweep), sweep), sweep * 1.3)  # steep roll-off: air, not hiss
+    body = soft - lowpass(soft, 120)
+    shape = np.sin(np.pi * np.clip(t * 1.15, 0, 1)) ** 2
+    mono = body * shape * 3.2
+    pan = 1 - t  # from right to left, like the swipe
+    return np.stack([mono * (0.35 + 0.65 * (1 - pan)), mono * (0.35 + 0.65 * pan)], 1)
+
+
+def pop(pitch=1.0):
+    n = int(0.22 * SR)
+    t = np.arange(n) / SR
+    f = 620 * pitch * (1 + 0.6 * np.exp(-t / 0.012))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    tone = (np.sin(phase) + 0.25 * np.sin(2 * phase)) * env(n, 0.002, 0.055)
+    click = rng.standard_normal(n) * env(n, 0.0005, 0.003) * 0.25
+    mono = (tone + click) * 0.55
+    return np.stack([mono, mono], 1)
+
+
+def tick(pitch=1.0):
+    n = int(0.09 * SR)
+    t = np.arange(n) / SR
+    mono = np.sin(2 * np.pi * 1300 * pitch * t) * env(n, 0.001, 0.018) * 0.32
+    return np.stack([mono, mono], 1)
+
+
+def chime(pitch=1.0, length=1.6, level=0.42):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    base = 1046.5 * pitch  # C6
+    mono = np.zeros(n)
+    for ratio, amp, dec in [(1, 1, 0.9), (1.26, 0.55, 0.7), (1.5, 0.45, 0.6), (2.0, 0.25, 0.4), (2.76, 0.12, 0.25)]:
+        mono += amp * np.sin(2 * np.pi * base * ratio * t) * np.exp(-t / dec)
+    mono *= env(n, 0.004, 10) * level / 2.4
+    l = mono
+    r = np.concatenate([np.zeros(int(0.012 * SR)), mono])[:n]  # a touch of width
+    return np.stack([l, r], 1)
+
+
+KINDS = {
+    'whoosh': lambda c: whoosh(),
+    'pop': lambda c: pop(c.get('pitch', 1)),
+    'tick': lambda c: tick(c.get('pitch', 1)),
+    'chime': lambda c: chime(c.get('pitch', 1)),
+    'bell': lambda c: chime(c.get('pitch', 1) * 0.75, 2.2, 0.32),
+}
+
+
+def main():
+    cues = json.load(open(sys.argv[1]))
+    duration = float(sys.argv[2])
+    out = np.zeros((int(duration * SR) + SR, 2))
+    for c in cues:
+        s = KINDS[c['kind']](c) * c.get('gain', 1)
+        i = int(c['t'] * SR)
+        if i < 0:
+            s, i = s[-i:], 0
+        out[i:i + len(s)] += s[: len(out) - i]
+    # small room: two quiet echoes
+    for delay, g in [(0.083, 0.18), (0.157, 0.1)]:
+        d = int(delay * SR)
+        out[d:] += out[:-d] * g
+    out = out[: int(duration * SR)]
+    peak = np.abs(out).max() or 1
+    out = out / peak * 10 ** (-4 / 20)
+    pcm = (out * 32767).astype('<i2')
+    with wave.open(sys.argv[3], 'wb') as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+main()

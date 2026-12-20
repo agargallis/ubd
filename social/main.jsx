@@ -5,7 +5,7 @@ import '@/styles/luxury.css';
 import './social.css';
 import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
-import Reel2026, { reelImages, REEL_DURATION } from './reel/Reel2026';
+import Reel2026, { reelImages, REEL_DURATION, REEL_SFX } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
 
 const params = new URLSearchParams(window.location.search);
@@ -37,7 +37,7 @@ const appRoot = ReactDOM.createRoot(document.getElementById('root'));
 if (reelId) {
   // ?reel=2026[&t=12.5] — export-reel.mjs drives it frame by frame through __setFrame.
   window.__SOCIAL_SIZE = [1080, 1920];
-  window.__REEL = { fps: REEL_2026.fps, duration: REEL_DURATION };
+  window.__REEL = { fps: REEL_2026.fps, duration: REEL_DURATION, sfx: REEL_SFX };
   const show = (t) => flushSync(() => appRoot.render(<Reel2026 t={t} />));
   window.__setFrame = (frame) =>
     new Promise((resolve) => {

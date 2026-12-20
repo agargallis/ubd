@@ -35,6 +35,26 @@ const CUES = [
   ...REEL_2026.outro.map((c) => ({ start: OUTRO + c.after, end: OUTRO + c.after + c.length, text: c.text, accent: c.accent })),
 ];
 
+// Sound cues for export-reel.mjs (synthesized by reel/sfx.py), timed to the animation.
+export const REEL_SFX = [
+  { t: 1.3, kind: 'chime' }, // 2025 → 2026
+  ...ITEMS.map((_, i) => ({ t: 3.4 + i * 0.07, kind: 'tick', pitch: 1 + i * 0.05 })), // logos pop in
+  { t: INTRO_END - 0.45, kind: 'whoosh' }, // the phone rises
+  ...ITEMS.slice(1).flatMap((_, k) => {
+    const s = projectStart(k + 1);
+    return [
+      { t: s - SWAP / 2 - 0.1, kind: 'whoosh' },
+      { t: s + SWAP / 2 - 0.12, kind: 'pop', pitch: 1 + (k % 3) * 0.06 },
+    ];
+  }),
+  { t: OUTRO + 0.05, kind: 'whoosh' },
+  { t: OUTRO + 0.6, kind: 'bell' }, // thank-you heart
+  { t: FINAL - 0.1, kind: 'whoosh' },
+  { t: FINAL + 0.55, kind: 'chime', pitch: 1.12 }, // 2026 → 2027
+  { t: FINAL + 1.4, kind: 'pop', pitch: 1.35 }, // the empty "?" place
+  { t: FINAL + 3.05, kind: 'pop', pitch: 1.5, gain: 0.8 }, // www.ubd.gr
+];
+
 export const reelImages = () => [LOGO_URL, ...ITEMS.map((p) => p.logo).filter(Boolean)];
 
 /* ---------- helpers ---------- */
@@ -45,7 +65,6 @@ const easeInOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const backOut = (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
 const lerp = (a, b, x) => a + (b - a) * x;
 const windowed = (t, a, b, fade = 0.35) => Math.min(prog(t, a, a + fade), 1 - prog(t, b - fade, b));
-const pad = (n) => String(n).padStart(2, '0');
 
 // How present project i is: 0 → 1 while it comes in, 1 → 0 while it leaves.
 const presence = (t, i) => {
@@ -177,9 +196,15 @@ const SceneIntro = ({ t }) => {
 };
 
 /* ---------- phone screens ---------- */
+// Above the site, a quiet band in its own top colour (stretched and blurred), where the island sits.
 const ClipScreen = ({ frames, local }) => {
   const f = clamp(Math.round(local * CLIP_FPS), 0, frames.length - 1);
-  return <img className="reel-screen__clip" src={frames[f]} alt="" />;
+  return (
+    <>
+      <span className="reel-screen__bar" style={{ backgroundImage: `url(${frames[f]})` }} />
+      <img className="reel-screen__clip" src={frames[f]} alt="" />
+    </>
+  );
 };
 
 const TILE_TONES = ['#0097b2', '#22d3ee', '#0d2237', '#5ee7f5', '#0b6f86', '#9ff3fb', '#123a5c', '#38bdf8', '#0e7490'];
@@ -212,18 +237,17 @@ const SocialScreen = ({ item, local }) => (
 const SceneProjects = ({ t }) => {
   const o = windowed(t, INTRO_END - 0.4, OUTRO + 0.4, 0.5);
   if (o <= 0) return null;
-  const idx = clamp(Math.round(cursorAt(t)), 0, ITEMS.length - 1);
   const phoneIn = easeOut(prog(t, INTRO_END - 0.4, INTRO_END + 0.5));
 
   return (
     <div className="reel-scene reel-projects" style={{ opacity: o }}>
-      <div className="reel-count">
-        <strong>{pad(idx + 1)}</strong>
-        <span>/ {pad(ITEMS.length)}</span>
-      </div>
       <Filmstrip cursor={cursorAt(t)} />
 
       <div className="reel-phone" style={{ transform: `translateY(${(1 - phoneIn) * 240}px)` }}>
+        <span className="reel-phone__btn is-action" />
+        <span className="reel-phone__btn is-up" />
+        <span className="reel-phone__btn is-down" />
+        <span className="reel-phone__btn is-power" />
         <div className="reel-phone__screen">
           {ITEMS.map((item, i) => {
             const { inP, outP, on } = presence(t, i);
@@ -243,6 +267,7 @@ const SceneProjects = ({ t }) => {
               </div>
             );
           })}
+          <span className="reel-phone__island" />
         </div>
       </div>
     </div>

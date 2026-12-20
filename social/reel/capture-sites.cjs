@@ -19,10 +19,10 @@ const SITES = [
   ['giafaliscar', 'https://giafaliscar.gr/', 1000],
   ['jim-vlachos', 'https://jimvlachos.gr/', 700],
   ['metaxu-mas', 'https://metaxumas.gr/', 1500],
-  ['noobs', 'https://noobs.gr/', 330],
+  ['noobs', 'https://noobs.gr/', 1500],
   ['mathletes', 'https://www.mathletes.gr/', 1400],
   ['koulis', 'https://koulis80.gr/', 900],
-  ['leader', 'https://metakomizete.gr/', 420, { clock: true }],
+  ['leader', 'https://metakomizete.gr/', 0, { clock: true }],
 ];
 
 const VCACHE = path.join(require('os').tmpdir(), 'reel-video-cache');
@@ -109,6 +109,13 @@ const imagesSettled = (page) =>
           await route.continue();
         }
       });
+      // The basketaki CDN that serves opponents' logos doesn't answer from here; use copies
+      // cut from a phone screenshot of noobs.gr (the rest of the page stays live).
+      await ctx.route(/basketaki-web\.b-cdn\.net\/teams\/([\w-]+)\.png/, (route) => {
+        const slug = /teams\/([\w-]+)\.png/.exec(route.request().url())[1];
+        const file = path.join(__dirname, 'noobs-teams', `${slug}.png`);
+        return fs.existsSync(file) ? route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(file) }) : route.abort();
+      });
       const page = await ctx.newPage();
       // Pages animated in JS (the Leader 3D truck) get a fake clock, advanced exactly one frame per shot.
       if (opts.clock) await page.clock.install();
@@ -183,6 +190,18 @@ const imagesSettled = (page) =>
           ]);
         }
         if (opts.clock) await page.clock.runFor(1000 / FPS);
+        // CSS animations and transitions (e.g. the Viber halo) follow the clip's clock too.
+        await page
+          .evaluate((ms) => {
+            const base = (window.__reelBase ||= new WeakMap());
+            for (const a of document.getAnimations()) {
+              if (!base.has(a)) base.set(a, [a.currentTime || 0, ms]);
+              const [ct, at] = base.get(a);
+              a.pause();
+              a.currentTime = ct + (ms - at);
+            }
+          }, (f * 1000) / FPS)
+          .catch(() => {});
         await wait(30);
         if (f % 20 === 0 && (await accept())) await page.evaluate((v) => window.scrollTo(0, v), y);
         await page.screenshot({ path: path.join(dirOut, `${String(f).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 82 });
