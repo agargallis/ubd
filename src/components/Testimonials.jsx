@@ -16,8 +16,8 @@ export const TESTIMONIALS_TRANSLATIONS = {
         review: 'Μια πολύ καλή δουλειά κ προσεγμένη από ένα νέο παιδί γεμάτο όρεξη να σου προσφέρει ότι χρειαστείς..!',
       },
       {
-        name: 'aggelos myriounis',
-        review: 'Πολύ φιλικός ο Αντώνης,συνεργάσιμος,έκατσε και άκουσε τι ήθελα και το αποτέλεσμα ήταν εκπληκτικό!!!',
+        name: 'Λιοτρίβι',
+        review: 'Ο Αντώνης κατάφερε να μας δημιουργήσει μια όμορφη ψηφιακή παρουσία ως "Λιοτρίβι", καθώς εμείς δεν γνωρίζουμε από αυτά και δεν είμαστε τόσο κοντά με την τεχνολογία. Μας ανανέωσε το προφίλ μας στο Google, μας δημιούργησε από το μηδέν Instagram, μας δημιούργησε μια απλή και καθωσπρέπει ιστοσελίδα με φόρμα κρατήσεων και πολλά πολλά ακόμη. Πλέον νιώθουμε πως η νέα γενιά μπορεί να μας μάθει μέσα από το Ίντερνετ αλλά και να ανακαλύψει τι προσφέρουμε, πιο καλά από ποτέ. Ευχαριστούμε για όλα.',
       },
             {
         name: 'Eprepe',
@@ -37,8 +37,8 @@ export const TESTIMONIALS_TRANSLATIONS = {
         review: 'A very good job and attentive from a new kid full of enthusiasm to provide what you need..!',
       },
       {
-        name: 'aggelos myriounis',
-        review: 'Antonis was very friendly and collaborative, listened carefully to what I wanted, and the final result was outstanding!',
+        name: 'Liotrivi',
+        review: 'Antonis gave "Liotrivi" a beautiful digital presence, since we don\'t know much about these things and aren\'t that close to technology. He refreshed our Google profile, built our Instagram from scratch, made us a simple, proper website with a booking form and much more. Now we feel the new generation can get to know us through the internet and discover what we offer better than ever. Thank you for everything.',
       },
             {
         name: 'Eprepe',
@@ -55,9 +55,9 @@ export const TESTIMONIAL_META = [
     link: 'https://maps.app.goo.gl/sXcV52CgP5E7NoyT7',
   },
     {
-    image: 'https://i.imgur.com/GmA0Phi.png',
-    alt: 'Profile picture of a happy client named aggelos myriounis',
-    link: 'https://share.google/qyN0NbABH5Twwubx3',
+    image: 'https://i.imgur.com/NzHvqVX.png',
+    alt: 'Logo of the client Liotrivi',
+    link: 'https://maps.app.goo.gl/hqPYVepDyMt8Gn9C9',
   },
   {
     image: 'https://i.imgur.com/XB1qSoY.png',
