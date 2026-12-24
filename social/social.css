@@ -3352,3 +3352,47 @@ img.social-box__mark {
 }
 .reel-sub__w { display: inline-block; text-shadow: 0 2px 18px rgba(255, 255, 255, .9); }
 .reel-sub__w.is-accent { color: var(--accent); }
+
+/* ---------- Christmas story 2026 (1080×1920, reel/XmasStory.jsx) ---------- */
+.xmas {
+  position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #04170f;
+  font-family: 'Whiz Bang', 'Segoe UI', Tahoma, sans-serif; color: #fff8ea;
+}
+.xmas__bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 34%, #11503a 0%, #0a3526 38%, #052016 70%, #03120c 100%);
+}
+.xmas__aura {
+  position: absolute; left: 50%; top: 660px; width: 1100px; height: 1100px; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 196, 92, .22), rgba(255, 160, 60, .08) 55%, transparent);
+}
+.xmas__logo {
+  display: block; margin: 34px auto 0; width: 130px; height: auto;
+  filter: brightness(0) invert(1) drop-shadow(0 0 18px rgba(255, 214, 140, .45));
+}
+.xmas__tree, .xmas__snow { position: absolute; inset: 0; }
+.xmas__star { position: absolute; overflow: visible; }
+.xmas__drift {
+  position: absolute; left: -10%; right: -10%; bottom: -60px; height: 560px;
+  background:
+    radial-gradient(60% 46% at 22% 100%, rgba(236, 248, 242, .16), transparent 70%),
+    radial-gradient(60% 40% at 80% 100%, rgba(236, 248, 242, .12), transparent 70%);
+}
+.xmas__text { position: absolute; left: 0; right: 0; top: 1090px; text-align: center; }
+.xmas__title { margin: 0; font-weight: 700; line-height: 1.02; }
+.xmas__line { display: block; font-size: 112px; letter-spacing: .01em; }
+.xmas__line span { display: inline-block; margin: 0 .12em; }
+.xmas__gold span {
+  font-size: 128px;
+  background: linear-gradient(180deg, #fff3c4 0%, #ffd062 48%, #e39a1e 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(255, 190, 70, .35));
+}
+.xmas__wish { margin: 44px 0 0; font-size: 46px; line-height: 1.35; color: rgba(255, 248, 234, .9); }
+.xmas__sign {
+  display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 60px;
+  font-size: 34px; color: #ffd98a; letter-spacing: .02em;
+}
+.xmas__rule { width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #ffd98a, transparent); }
+.xmas__handle { margin: 18px 0 0; font-size: 32px; color: rgba(255, 248, 234, .6); letter-spacing: .04em; }

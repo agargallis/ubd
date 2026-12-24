@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
 import Reel2026, { reelImages, ReelCover, REEL_DURATION, REEL_SFX } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
+import XmasStory, { XMAS_FPS, XMAS_DURATION, XMAS_SFX, xmasImages } from './reel/XmasStory';
 
 const params = new URLSearchParams(window.location.search);
 const post = POSTS.find((item) => item.id === params.get('post'));
@@ -35,20 +36,26 @@ const reelId = params.get('reel');
 const appRoot = ReactDOM.createRoot(document.getElementById('root'));
 
 if (reelId) {
-  // ?reel=2026[&t=12.5] — export-reel.mjs drives it frame by frame through __setFrame.
+  // ?reel=2026|xmas[&t=12.5] — export-reel.mjs drives it frame by frame through __setFrame.
+  const REELS = {
+    2026: { fps: REEL_2026.fps, duration: REEL_DURATION, sfx: REEL_SFX, images: reelImages,
+      render: (t) => (params.has('cover') ? <ReelCover /> : <Reel2026 t={t} />) },
+    xmas: { fps: XMAS_FPS, duration: XMAS_DURATION, sfx: XMAS_SFX, images: xmasImages, render: (t) => <XmasStory t={t} /> },
+  };
+  const reel = REELS[reelId];
   window.__SOCIAL_SIZE = [1080, 1920];
-  window.__REEL = { fps: REEL_2026.fps, duration: REEL_DURATION, sfx: REEL_SFX };
-  const show = (t) => flushSync(() => appRoot.render(params.has('cover') ? <ReelCover /> : <Reel2026 t={t} />));
+  window.__REEL = { fps: reel.fps, duration: reel.duration, sfx: reel.sfx };
+  const show = (t) => flushSync(() => appRoot.render(reel.render(t)));
   window.__setFrame = (frame) =>
     new Promise((resolve) => {
-      show(frame / REEL_2026.fps);
+      show(frame / reel.fps);
       // Text that shows up for the first time may still be fetching its font.
       const images = [...document.images].map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => {})));
       Promise.all([document.fonts.ready, ...images]).then(() => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
   // Warm every image up front so no frame catches one half-loaded.
   window.__REEL_IMAGES = Promise.all(
-    reelImages().map((src) => new Promise((resolve) => {
+    reel.images().map((src) => new Promise((resolve) => {
       const img = new Image();
       img.onload = img.onerror = resolve;
       img.src = src;

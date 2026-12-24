@@ -73,7 +73,39 @@ def chime(pitch=1.0, length=1.6, level=0.42):
     return np.stack([l, r], 1)
 
 
+def glock(pitch=1.0):
+    # glockenspiel: bright bar partials, quick decay
+    n = int(1.3 * SR)
+    t = np.arange(n) / SR
+    base = 784 * pitch  # G5
+    mono = np.zeros(n)
+    for ratio, amp, dec in [(1, 1, 0.55), (2.76, 0.32, 0.16), (5.4, 0.12, 0.06)]:
+        mono += amp * np.sin(2 * np.pi * base * ratio * t) * np.exp(-t / dec)
+    mono *= env(n, 0.002, 10) * 0.3
+    return np.stack([mono, np.concatenate([np.zeros(int(0.01 * SR)), mono])[:n]], 1)
+
+
+def jingle(length=1.4):
+    # sleigh bells: a shimmer of tiny metallic hits
+    n = int(length * SR)
+    out = np.zeros((n, 2))
+    for k in range(38):
+        start = int((k / 38) ** 1.3 * (length - 0.3) * SR)
+        m = int(0.18 * SR)
+        t = np.arange(m) / SR
+        f = 3800 + rng.random() * 2600
+        hit = (np.sin(2 * np.pi * f * t) + 0.6 * np.sin(2 * np.pi * f * 1.47 * t)) * np.exp(-t / 0.035)
+        hit += rng.standard_normal(m) * np.exp(-t / 0.006) * 0.4
+        g = 0.09 * (1 - k / 44)
+        pan = rng.random()
+        out[start:start + m, 0] += hit * g * (0.4 + 0.6 * pan)
+        out[start:start + m, 1] += hit * g * (0.4 + 0.6 * (1 - pan))
+    return out
+
+
 KINDS = {
+    'glock': lambda c: glock(c.get('pitch', 1)),
+    'jingle': lambda c: jingle(),
     'whoosh': lambda c: whoosh(),
     'pop': lambda c: pop(c.get('pitch', 1)),
     'tick': lambda c: tick(c.get('pitch', 1)),
