@@ -145,3 +145,16 @@ Story — χωρίς λεζάντα. Αν το γλυκό είναι κέρασ�
 
 ## story-recap-giortes (story 9:16)
 Story — χωρίς λεζάντα. Προαιρετικά sticker «Κλήση» ή mention στα posts των γιορτών.
+
+## story-kyriaki-video (video story 9:16, 8s)
+Story — χωρίς λεζάντα. Render: `node social/render-video.mjs story-kyriaki-video 8 30`.
+
+## story-simera-24-12 (video story 9:16, 9s)
+Story — χωρίς λεζάντα. Προαιρετικά sticker «Κλήση» με το 210 5726 570.
+
+## post-efxes-xristougenna (post 3:4, εικόνα ή video 9s)
+Καλά Χριστούγεννα από όλους εμάς στο Λιοτρίβι!
+
+Σας ευχόμαστε υγεία, αγάπη και γεμάτα τραπέζια με τους ανθρώπους σας. Σας ευχαριστούμε που είστε μαζί μας, χρόνια τώρα, από το 1938.
+
+#λιοτρίβι #καλάχριστούγεννα #περιστέρι #ανθούπολη
