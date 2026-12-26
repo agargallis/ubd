@@ -9,9 +9,6 @@ import POSTER_STAFIDA from '../assets/ai-posters/stafida.jpg';
 import GPT_1 from '../assets/ai-posters/gpt1.jpg';
 import GPT_2 from '../assets/ai-posters/gpt2.jpg';
 import MINE from '../assets/ai-posters/mine.jpg';
-import CAR_1 from '../assets/ai-posters/car1.jpg';
-import CAR_2 from '../assets/ai-posters/car2.jpg';
-import CAR_3 from '../assets/ai-posters/car3.jpg';
 import VOICE from './aistrict-voice.json';
 
 // Reel 1080×1920: one hard sentence per screen, each with its own small animated object
@@ -44,10 +41,10 @@ const SCREENS = [
   { v: 10, text: 'Δεν ξέρει ούτε την επιχείρησή σου, ούτε τους πελάτες σου.', vis: 'people', top: true, enter: 'left', pal: 'slate' },
   { v: 11, text: 'Εσύ όμως τους ξέρεις!', vis: 'peopleGold', top: true, enter: 'zoom', bg: 'light', pal: 'light', min: 2.0 },
   { v: 12, text: 'Αν δεν ξέρεις να το ελέγξεις, καλό θα ήταν να μην το χρησιμοποιήσεις καθόλου!', vis: 'switchOff', hit: 14, top: true, enter: 'up', pal: 'green' },
-  { v: 13, head: 'Αν ξέρεις:', list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε και λίγο τη σταλιά σου!'], listAt: [2, 3, 4, 6], enter: 'up', pal: 'deep', min: 7.2 },
+  { v: 13, head: 'Αν ξέρεις:', list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε και λίγο τη σταλιά σου!'], listAt: [2, 3, 4, 6], enter: 'up', pal: 'deep' },
   { v: 14, text: 'Η μοίρα της επιχείρησής σου είναι στα χέρια σου.', vis: 'control', top: true, enter: 'up', bg: 'gold', pal: 'gold' },
   { v: 15, text: 'Όχι στα χέρια ενός prompt!', vis: 'promptFall', top: true, enter: 'drop', bg: 'gold', pal: 'gold' },
-  { v: 16, text: 'Αποθήκευσέ το!', sub: 'Για την επόμενη φορά που θα πας να πατήσεις πάλι enter.', subAt: 2, vis: 'save', top: true, enter: 'zoom', bg: 'gold', pal: 'gold', logo: true, min: 5.0 },
+  { v: 16, text: 'Αποθήκευσέ το!', sub: 'Για την επόμενη φορά που θα πας να πατήσεις πάλι enter.', subAt: 2, upto: 2, vis: 'save', top: true, enter: 'zoom', bg: 'gold', pal: 'gold', logo: true, min: 5.0 },
 ];
 const V_LEAD = 0.12; // voice starts this long after the screen
 const V_TAIL = 0.32;
@@ -341,8 +338,8 @@ const Proof = ({ l, at }) => {
   const show = easeOut(prog(l, t0 - 0.1, t0 + 0.3));
   const scroll = easeInOut(prog(l, t1, t2 - 0.1));
   const strike = (i) => easeOut(prog(l, t2 + 0.05 + i * 0.12, t2 + 0.3 + i * 0.12));
-  const swap = easeInOut(prog(l, t2 + 0.65, t2 + 0.95));
-  const fan = easeOut(prog(l, t3 - 0.05, t3 + 0.45));
+  const swap = easeInOut(prog(l, t2 + 0.75, t2 + 1.05));
+  const fan = 0;
   return (
     <div className="as__proof" style={{ opacity: show, transform: `translateY(${(1 - show) * 80}px)` }}>
       <div className="as__pcard" style={{ opacity: 1 - fan, transform: `scale(${1 - fan * 0.2}) rotate(${-fan * 6}deg)` }}>
@@ -361,10 +358,6 @@ const Proof = ({ l, at }) => {
           <span className="as__ptag as__ptag--good">ΜΕΤΑ</span>
         </div>
       </div>
-      {[[CAR_1, 0, 0], [CAR_2, -230, -9], [CAR_3, 230, 9]].map(([src, x, r], i) => {
-        const k = easeOut(prog(l, t3 + i * 0.12, t3 + 0.45 + i * 0.12));
-        return <img key={i} src={src} alt="" className="as__pcar" style={{ opacity: k, zIndex: i ? 1 : 2, transform: `translate(calc(-50% + ${x * k}px), ${(1 - k) * 120}px) rotate(${r * k}deg) scale(${i ? 0.86 : 1})` }} />;
-      })}
     </div>
   );
 };
@@ -413,7 +406,7 @@ const Screen = ({ s, t }) => {
     <Glitch s={s} t={t} l={l} />
   ) : (
     <h1 className={`as__text ${s.bg === 'gold' ? 'as__text--gold' : ''} ${s.bg === 'light' ? 'as__text--dark' : ''}`}>
-      <Words text={s.text} s={s} t={t} />
+      <Words text={s.text} s={s} t={t} to={s.upto} />
     </h1>
   );
   const subT = s.subAt != null ? wordAt(s, s.subAt) - 0.1 : 0.9;
@@ -463,8 +456,7 @@ export const AS_SFX = [
         { t: lt[1], kind: 'whoosh', gain: 0.2 },
         { t: lt[2] + 0.05, kind: 'cut', gain: 0.4 },
         { t: lt[2] + 0.65, kind: 'pop', pitch: 1.2, gain: 0.35 },
-        { t: lt[3], kind: 'whoosh', gain: 0.3 },
-      ];
+              ];
     }
     const base = [{ t: at, kind: 'whoosh', gain: 0.28 }];
     switch (s.vis) {
@@ -492,7 +484,7 @@ export const AS_SFX = [
   }),
 ];
 
-export const asImages = () => [LOGO_URL, POSTER_SUMMER, POSTER_FOUNDER, POSTER_STOP, POSTER_IONIKOS, POSTER_AMILLA, POSTER_STAFIDA, GPT_1, GPT_2, MINE, CAR_1, CAR_2, CAR_3];
+export const asImages = () => [LOGO_URL, POSTER_SUMMER, POSTER_FOUNDER, POSTER_STOP, POSTER_IONIKOS, POSTER_AMILLA, POSTER_STAFIDA, GPT_1, GPT_2, MINE];
 
 const PAL = {
   violet: ['#120926', '#6d28d9', '#c026d3', '#4338ca'],
