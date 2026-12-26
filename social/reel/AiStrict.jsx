@@ -17,26 +17,22 @@ const typed = (s, p) => s.slice(0, Math.round(s.length * clamp(p)));
 
 // bg: dark | light | red | gold ; enter: up | zoom | left | drop ; vis: visual key ; top: visual above text
 const SCREENS = [
-  { text: 'Χρησιμοποιείς AI στην επιχείρησή σου;', d: 2.6, vis: 'ask', top: true, enter: 'zoom' },
-  { text: 'Τότε δες αυτό μέχρι το τέλος.', d: 2.3, vis: 'eyes', top: true, enter: 'up', bg: 'light' },
-  { text: 'Έγραψες ένα prompt.', d: 2.2, vis: 'prompt', top: true, enter: 'up' },
-  { text: 'Πάτησες enter.', d: 1.9, vis: 'enter', top: true, enter: 'zoom' },
-  { text: 'Το ανέβασες.', d: 2.0, vis: 'upload', top: true, enter: 'left' },
-  { text: 'Σε ένα λεπτό.', d: 2.3, vis: 'watch', top: true, enter: 'up' },
-  { text: 'Αυτό δεν είναι έξυπνο.', d: 2.3, vis: 'bulb', top: true, enter: 'drop', bg: 'light' },
-  { text: 'Είναι τεμπελιά.', d: 2.6, vis: 'glitch', enter: 'zoom', big: true },
-  { text: 'Το AI δεν σκέφτεται για σένα.', d: 2.3, vis: 'think', top: true, enter: 'up' },
-  { text: 'Δεν ξέρει την επιχείρησή σου.', d: 2.1, vis: 'shop', top: true, enter: 'left' },
-  { text: 'Δεν ξέρει τους πελάτες σου.', d: 2.1, vis: 'people', top: true, enter: 'left' },
-  { text: 'Εσύ τους ξέρεις.', d: 2.4, vis: 'peopleGold', top: true, enter: 'zoom', bg: 'light' },
-  { text: 'Αν δεν ξέρεις να το ελέγξεις,', d: 2.2, vis: 'switchOn', top: true, enter: 'up' },
-  { text: 'μην το χρησιμοποιείς καθόλου.', d: 2.5, vis: 'switchOff', top: true, enter: 'drop' },
-  { text: 'Αν ξέρεις:', d: 1.6, vis: 'switchGold', top: true, enter: 'zoom' },
-  { list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε τη σταλιά σου.'], d: 4.2, enter: 'up' },
-  { text: 'Η μοίρα της επιχείρησής σου είναι στα χέρια σου.', d: 3.2, vis: 'control', top: true, enter: 'up', bg: 'gold' },
-  { text: 'Όχι στα χέρια ενός prompt.', d: 2.6, vis: 'promptFall', top: true, enter: 'drop', bg: 'gold' },
-  { text: 'Αποθήκευσέ το.', sub: 'Για την επόμενη φορά που θα πας να πατήσεις enter.', d: 3.2, vis: 'save', top: true, enter: 'zoom', bg: 'gold' },
-  { text: 'Ακολούθησε την UBD για περισσότερα.', d: 2.8, vis: 'logo', top: true, enter: 'up', bg: 'gold' },
+  { text: 'Χρησιμοποιείς AI στην επιχείρησή σου;', d: 2.2, vis: 'ask', top: true, enter: 'zoom', pal: 'violet' },
+  { text: 'Τότε δες αυτό μέχρι το τέλος.', d: 1.9, vis: 'eyes', top: true, enter: 'up', bg: 'light', pal: 'light' },
+  { text: 'Έγραψες ένα prompt.', d: 1.9, vis: 'prompt', top: true, enter: 'up', pal: 'teal' },
+  { text: 'Πάτησες enter.', d: 1.5, vis: 'enter', top: true, enter: 'zoom', pal: 'blue' },
+  { text: 'Το ανέβασες.', d: 1.6, vis: 'upload', top: true, enter: 'left', pal: 'indigo' },
+  { text: 'Σε ένα λεπτό.', d: 1.8, vis: 'watch', top: true, enter: 'up', pal: 'maroon' },
+  { text: 'Αυτό δεν είναι έξυπνο.', d: 1.8, vis: 'bulb', top: true, enter: 'drop', bg: 'light', pal: 'light' },
+  { text: 'Είναι τεμπελιά.', d: 2.1, vis: 'glitch', enter: 'zoom', big: true, pal: 'red' },
+  { text: 'Το AI δεν σκέφτεται για σένα.', d: 1.9, vis: 'think', top: true, enter: 'up', pal: 'purple' },
+  { text: 'Δεν ξέρει την επιχείρησή σου, ούτε τους πελάτες σου.', d: 2.4, vis: 'people', top: true, enter: 'left', pal: 'slate' },
+  { text: 'Εσύ τους ξέρεις.', d: 2.0, vis: 'peopleGold', top: true, enter: 'zoom', bg: 'light', pal: 'light' },
+  { text: 'Αν δεν ξέρεις να το ελέγξεις, μην το χρησιμοποιείς καθόλου.', d: 2.8, vis: 'switchOff', top: true, enter: 'up', pal: 'green' },
+  { head: 'Αν ξέρεις:', list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε τη σταλιά σου.'], d: 3.6, enter: 'up', pal: 'deep' },
+  { text: 'Η μοίρα της επιχείρησής σου είναι στα χέρια σου.', d: 2.6, vis: 'control', top: true, enter: 'up', bg: 'gold', pal: 'gold' },
+  { text: 'Όχι στα χέρια ενός prompt.', d: 2.1, vis: 'promptFall', top: true, enter: 'drop', bg: 'gold', pal: 'gold' },
+  { text: 'Αποθήκευσέ το.', sub: 'Για την επόμενη φορά που θα πας να πατήσεις enter.', d: 3.4, vis: 'save', top: true, enter: 'zoom', bg: 'gold', pal: 'gold', logo: true },
 ];
 let acc = 0.25;
 SCREENS.forEach((s) => {
@@ -45,7 +41,7 @@ SCREENS.forEach((s) => {
 });
 export const AS_DURATION = Math.ceil((acc + 0.2) * 10) / 10;
 const WORD_GAP = 0.1;
-const LIST_GAP = 0.85;
+const LIST_GAP = 0.7;
 
 /* ---------- small visuals (all centred in a 900×520 box) ---------- */
 const PromptBox = ({ l, text = 'γράψε μου ένα post για την επιχείρησή μου', fall = 0 }) => {
@@ -93,7 +89,7 @@ const Watch = ({ l }) => {
     <div className="as__watch">
       <svg width="460" height="460" viewBox="0 0 460 460">
         <circle cx="230" cy="230" r={R} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="22" />
-        <circle cx="230" cy="230" r={R} fill="none" stroke="#ff3b30" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${C * p} ${C}`} transform="rotate(-90 230 230)" />
+        <circle cx="230" cy="230" r={R} fill="none" stroke="#fff" strokeWidth="22" strokeLinecap="round" strokeDasharray={`${C * p} ${C}`} transform="rotate(-90 230 230)" />
       </svg>
       <span className="as__watch-n">{Math.round(p * 60)}″</span>
     </div>
@@ -188,7 +184,7 @@ const People = ({ l, gold }) => (
 const Switch = ({ l, mode }) => {
   // mode: on | off | gold
   let on = 1;
-  if (mode === 'off') on = 1 - easeInOut(prog(l, 0.5, 0.85));
+  if (mode === 'off') on = 1 - easeInOut(prog(l, 1.2, 1.55));
   if (mode === 'gold') on = easeInOut(prog(l, 0.2, 0.55));
   const col = mode === 'gold' ? '#f2cf7c' : '#34c759';
   return (
@@ -307,7 +303,7 @@ const Screen = ({ s, t }) => {
   const out = 1 - easeOut(prog(t, s.at + s.d - 0.16, s.at + s.d));
   const k = easeOut(prog(l, 0, 0.45));
   const wrap = { opacity: out };
-  if (s.logo) {
+  if (s.logo && !s.text) {
     const a = easeOut(prog(l, 0.1, 0.8));
     return (
       <div className="as__screen" style={wrap}>
@@ -320,9 +316,10 @@ const Screen = ({ s, t }) => {
     return (
       <div className="as__screen" style={wrap}>
         <div className="as__list">
+          {s.head ? <div className="as__head" style={{ opacity: easeOut(prog(l, 0, 0.35)) }}>{s.head}</div> : null}
           {s.list.map((w, i) => {
-            const a = easeOut(prog(l, 0.1 + i * LIST_GAP, 0.45 + i * LIST_GAP));
-            const tick = prog(l, 0.35 + i * LIST_GAP, 0.65 + i * LIST_GAP);
+            const a = easeOut(prog(l, 0.35 + i * LIST_GAP, 0.7 + i * LIST_GAP));
+            const tick = prog(l, 0.6 + i * LIST_GAP, 0.9 + i * LIST_GAP);
             const last = i === s.list.length - 1;
             return (
               <div key={w} className={`as__item ${last ? 'as__item--last' : ''}`} style={{ opacity: a, transform: `translateX(${(1 - a) * -60}px)` }}>
@@ -356,6 +353,7 @@ const Screen = ({ s, t }) => {
         {s.top ? <div className="as__vis">{vis}</div> : null}
         {text}
         {sub}
+        {s.logo ? <img src={LOGO_URL} alt="" className="as__logo as__logo--end" style={{ opacity: easeOut(prog(l, 1.5, 2.1)), transform: `translateY(${(1 - easeOut(prog(l, 1.5, 2.1))) * 20}px)` }} /> : null}
         {!s.top && vis ? <div className="as__vis">{vis}</div> : null}
       </div>
     </div>
@@ -367,8 +365,8 @@ export const AS_SFX = [
     const at = s.at;
     if (s.logo) return [{ t: at, kind: 'chime', pitch: 1, gain: 0.45 }];
     if (s.list) return s.list.flatMap((_, i) => [
-      { t: at + 0.1 + i * LIST_GAP, kind: 'thud', pitch: 1 + i * 0.1, gain: 0.6 },
-      { t: at + 0.4 + i * LIST_GAP, kind: 'glock', pitch: [1, 1.12, 1.26, 1.5][i], gain: 0.4 },
+      { t: at + 0.35 + i * LIST_GAP, kind: 'thud', pitch: 1 + i * 0.1, gain: 0.6 },
+      { t: at + 0.62 + i * LIST_GAP, kind: 'glock', pitch: [1, 1.12, 1.26, 1.5][i], gain: 0.4 },
     ]);
     const base = [{ t: at, kind: 'whoosh', gain: 0.28 }];
     switch (s.vis) {
@@ -383,7 +381,7 @@ export const AS_SFX = [
       case 'people': return [...base, ...[0, 1, 2].map((i) => ({ t: at + 0.15 + i * 0.22, kind: 'pop', pitch: 1 + i * 0.1, gain: 0.3 })), { t: at + 0.8, kind: 'cut', gain: 0.5 }, { t: at + 1.05, kind: 'cut', gain: 0.5 }];
       case 'peopleGold': return [{ t: at, kind: 'thud', pitch: 0.85, gain: 0.8 }, ...[0, 1, 2].map((i) => ({ t: at + 0.7 + i * 0.25, kind: 'glock', pitch: [1.26, 1.5, 2][i], gain: 0.4 }))];
       case 'switchOn': return [...base];
-      case 'switchOff': return [{ t: at, kind: 'thud', pitch: 0.85, gain: 0.85 }, { t: at + 0.5, kind: 'click' }];
+      case 'switchOff': return [{ t: at, kind: 'whoosh', gain: 0.28 }, { t: at + 1.2, kind: 'click' }, { t: at + 1.25, kind: 'thud', pitch: 0.8, gain: 0.85 }];
       case 'switchGold': return [...base, { t: at + 0.2, kind: 'click' }, { t: at + 0.4, kind: 'glock', pitch: 1.5, gain: 0.35 }];
       case 'control': return [{ t: at - 0.1, kind: 'pad', gain: 0.8 }, { t: at, kind: 'thud', pitch: 1.1, gain: 0.6 }];
       case 'ask': return [{ t: at, kind: 'thud', pitch: 1, gain: 0.8 }, { t: at + 0.5, kind: 'pop', pitch: 1.2, gain: 0.5 }];
@@ -398,18 +396,48 @@ export const AS_SFX = [
 
 export const asImages = () => [LOGO_URL];
 
+const PAL = {
+  violet: ['#120926', '#6d28d9', '#c026d3', '#4338ca'],
+  teal: ['#03201f', '#0d9488', '#0891b2', '#065f46'],
+  blue: ['#061230', '#2563eb', '#0ea5e9', '#1e3a8a'],
+  indigo: ['#0d0a2a', '#4f46e5', '#7c3aed', '#0ea5e9'],
+  maroon: ['#1c0507', '#b91c1c', '#f97316', '#7f1d1d'],
+  red: ['#120202', '#dc2626', '#7f1d1d', '#f43f5e'],
+  purple: ['#150922', '#9333ea', '#db2777', '#4c1d95'],
+  slate: ['#0a1120', '#475569', '#0f766e', '#1e293b'],
+  green: ['#03140a', '#16a34a', '#0d9488', '#14532d'],
+  deep: ['#06132a', '#1d4ed8', '#f59e0b', '#0369a1'],
+  light: ['#f5f1e9', '#fde68a', '#bae6fd', '#fbcfe8'],
+  gold: ['#120c05', '#b45309', '#f59e0b', '#78350f'],
+};
+
+const Mesh = ({ pal, t, k = 1, seed = 0 }) => {
+  const [base, ...cols] = PAL[pal] || PAL.violet;
+  const light = pal === 'light';
+  return (
+    <div className="as__mesh" style={{ background: base, opacity: k }}>
+      {cols.map((c, i) => {
+        const x = 50 + Math.sin(t * 0.5 + i * 2.1 + seed) * 32;
+        const y = 50 + Math.cos(t * 0.42 + i * 1.7 + seed) * 30;
+        return <span key={i} className="as__blob" style={{ left: `${x}%`, top: `${y}%`, background: c, opacity: light ? 0.55 : 0.6 }} />;
+      })}
+    </div>
+  );
+};
+
 export default function AiStrict({ t }) {
-  const current = SCREENS.find((s) => t >= s.at && t < s.at + s.d);
-  const bg = current ? current.bg || 'dark' : 'gold';
-  const red = current && current.vis === 'glitch' ? 1 - prog(t, current.at, current.at + 0.6) : 0;
+  const idx = SCREENS.findIndex((s) => t >= s.at && t < s.at + s.d);
+  const current = idx >= 0 ? SCREENS[idx] : SCREENS[SCREENS.length - 1];
+  const prev = idx > 0 ? SCREENS[idx - 1] : null;
+  const fadeIn = prev ? easeOut(prog(t, current.at, current.at + 0.4)) : 1;
+  const red = current.vis === 'glitch' ? 1 - prog(t, current.at, current.at + 0.6) : 0;
   return (
     <div className="as">
-      <div className="as__bg" />
-      <div className="as__bg as__bg--light" style={{ opacity: bg === 'light' ? 1 : 0 }} />
-      <div className="as__bg as__bg--gold" style={{ opacity: bg === 'gold' ? 1 : 0 }} />
+      {prev && fadeIn < 1 ? <Mesh pal={prev.pal} t={t} seed={idx - 1} /> : null}
+      <Mesh pal={current.pal} t={t} k={fadeIn} seed={idx} />
       <div className="as__red" style={{ opacity: red * 0.45 }} />
       <div className="as__grain" />
-      {current ? <Screen s={current} t={t} /> : null}
+      {idx >= 0 ? <Screen s={current} t={t} /> : null}
     </div>
   );
 }
