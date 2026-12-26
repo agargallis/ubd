@@ -1,20 +1,9 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { Instagram, Globe, Search, ChevronLeft, ChevronRight, MenuSquare } from 'lucide-react';
+import { Instagram, Globe, Search, ChevronLeft, ChevronRight, MenuSquare, Heart } from 'lucide-react';
 import { SpotlightCard, SectionHeading, LUX_EASE } from '@/components/lux/Lux';
 
 export const PROJECTS = [
-  {
-    title: 'Άσπρο Πρόβατο Κρεατοφαγείον',
-    image: 'https://i.imgur.com/8mTd5fq.png',
-    alt: 'Λογότυπο του εστιατορίου Άσπρο Πρόβατο',
-    imageLink: 'https://aspro-provato.gr',
-    links: [
-      { icon: <Instagram className="h-6 w-6" />, url: 'https://www.instagram.com/aspro_provato/', label: 'Instagram Page' },
-      { icon: <Globe className="h-6 w-6" />, url: 'https://aspro-provato.gr', label: 'Website Creation' },
-      { icon: <Search className="h-6 w-6" />, url: 'https://go.screenpal.com/watch/cT63Djnbmvl', label: 'Google My Business' },
-    ],
-  },
   {
     title: 'Έπρεπε',
     image: 'https://i.imgur.com/y0MDg7Y.png',
@@ -129,6 +118,7 @@ export const PROJECTS = [
   },
   {
     title: 'Noobs BC',
+    sponsor: true,
     image: 'https://i.imgur.com/r4zoNQ3.png',
     alt: 'Basketball Team Website logo',
     imageLink: 'https://noobs.gr',
@@ -200,6 +190,10 @@ export const ABOUT_TRANSLATIONS = {
     titleSuffix: 'μας',
     prev: 'Προηγούμενα',
     next: 'Επόμενα',
+    sponsor: 'Χορηγός',
+    thanks: 'Ένα μεγάλο ευχαριστώ στο',
+    thanksAnd: 'και στο',
+    thanksEnd: 'που μας εμπιστεύτηκαν στα πρώτα μας βήματα. Δεν συνεργαζόμαστε πλέον, αλλά κομμάτι της διαδρομής μας θα είναι πάντα δικό τους.',
   },
   en: {
     titlePrefix: 'Our',
@@ -207,10 +201,14 @@ export const ABOUT_TRANSLATIONS = {
     titleSuffix: '',
     prev: 'Previous',
     next: 'Next',
+    sponsor: 'Sponsor',
+    thanks: 'A big thank you to',
+    thanksAnd: 'and',
+    thanksEnd: 'who trusted us in our very first steps. We no longer work together, but part of our journey will always be theirs.',
   },
 };
 
-const ProjectCard = ({ project, index }) => (
+const ProjectCard = ({ project, index, sponsorLabel }) => (
   <SpotlightCard
     as="article"
     initial={{ opacity: 0, y: 40, scale: 0.94 }}
@@ -220,6 +218,12 @@ const ProjectCard = ({ project, index }) => (
     tilt={7}
     className="project-card snap-start min-w-[280px] sm:min-w-[320px] md:min-w-[340px] max-w-[340px] rounded-3xl p-6"
   >
+    {project.sponsor ? (
+      <span className="lux-sponsor" title={sponsorLabel}>
+        <Heart className="lux-sponsor__icon" aria-hidden="true" />
+        {sponsorLabel}
+      </span>
+    ) : null}
     <a href={project.imageLink || '#'} target="_blank" rel="noopener noreferrer" className="relative z-10 inline-flex items-center justify-center mb-5">
       <span className="lux-logo-ring">
         <span className="lux-logo-ring__spin" aria-hidden="true" />
@@ -321,13 +325,27 @@ const About = ({ language }) => {
           className="lux-rail flex gap-5 md:gap-6 overflow-x-auto px-1 pt-4 pb-20 -mb-12 snap-x snap-mandatory"
         >
           {[...PROJECTS].reverse().map((project, index) => (
-            <ProjectCard key={`${project.title}-${index}`} project={project} index={index} />
+            <ProjectCard key={`${project.title}-${index}`} project={project} index={index} sponsorLabel={t.sponsor} />
           ))}
         </div>
 
         <div className="lux-rail-progress" aria-hidden="true">
           <motion.span className="lux-rail-progress__fill" style={{ scaleX: progress }} />
         </div>
+
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.8, ease: LUX_EASE }}
+          className="lux-thanks"
+        >
+          <Heart className="lux-thanks__icon" aria-hidden="true" />
+          <span>
+            {t.thanks} <a href="https://aspro-provato.gr" target="_blank" rel="noopener noreferrer">Άσπρο Πρόβατο</a> {t.thanksAnd}{' '}
+            <a href="https://moltevita.com" target="_blank" rel="noopener noreferrer">Molte Vita</a> {t.thanksEnd}
+          </span>
+        </motion.p>
       </div>
     </section>
   );
