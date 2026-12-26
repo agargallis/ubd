@@ -3556,3 +3556,21 @@ img.social-box__mark {
 }
 .vp__logo { width: 96px; height: auto; filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, .5)); }
 .vp__rule { width: 80px; height: 2px; background: linear-gradient(90deg, transparent, #ffd98a, transparent); }
+
+/* ---------- Simple New Year story 2027 (1080×1920, reel/Simple2027.jsx) ---------- */
+.s27 {
+  position: relative; width: 1080px; height: 1920px; overflow: hidden;
+  background: radial-gradient(90% 60% at 50% 45%, #fffaf1 0%, #f6eee0 60%, #ede2cf 100%);
+  font-family: 'Whiz Bang', 'Segoe UI', Tahoma, sans-serif; color: #1d1b2c; text-align: center;
+}
+.s27__year { position: absolute; left: 0; right: 0; top: 590px; display: flex; justify-content: center; font-size: 300px; font-weight: 700; line-height: 1; }
+.s27__slot { position: relative; display: inline-block; width: .62em; height: 1.05em; overflow: hidden; }
+.s27__slot span { position: absolute; left: 0; right: 0; top: 0; }
+.s27__gold {
+  background: linear-gradient(180deg, #f1cf7a 0%, #d9a441 55%, #a8741f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.s27__bit { position: absolute; }
+.s27__title { position: absolute; left: 0; right: 0; top: 970px; margin: 0; font-size: 116px; font-weight: 700; }
+.s27__wish { position: absolute; left: 0; right: 0; top: 1130px; margin: 0; font-size: 48px; line-height: 1.35; color: #5d5868; }
+.s27__logo { position: absolute; left: 50%; top: 1390px; width: 150px; margin-left: -75px; }
