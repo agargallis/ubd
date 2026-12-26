@@ -197,7 +197,7 @@ export const ABOUT_TRANSLATIONS = {
     prev: 'Προηγούμενα',
     next: 'Επόμενα',
     sponsor: 'Χορηγός',
-    thanks: 'Ευχαριστούμε για τα πρώτα μας βήματα',
+    thanks: 'Ευχαριστούμε για τα πρώτα μας βήματα το Άσπρο Πρόβατο Κρεατοφαγείον και την Molte Vita, που πλέον δεν αποτελούν συνεργάτες μας!',
   },
   en: {
     titlePrefix: 'Our',
@@ -206,7 +206,7 @@ export const ABOUT_TRANSLATIONS = {
     prev: 'Previous',
     next: 'Next',
     sponsor: 'Sponsor',
-    thanks: 'Thank you for our first steps',
+    thanks: 'Thank you to Aspro Provato Kreatofageion and Molte Vita for our first steps, who are no longer our partners!',
   },
 };
 

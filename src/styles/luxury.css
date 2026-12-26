@@ -1503,8 +1503,11 @@ a.lux-chip:hover {
   margin: 2.5rem auto 0;
 }
 .lux-thanks__label {
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
+  max-width: 40rem;
+  text-align: center;
+  line-height: 1.6;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
   color: color-mix(in srgb, var(--lux-ink) 55%, transparent);
 }
 .lux-thanks__logos { display: flex; gap: 1.1rem; }
