@@ -1,140 +1,180 @@
 import React from 'react';
-import { Flashlight, Camera } from 'lucide-react';
 import { LOGO_URL } from './Reel2026';
+import WALL from '../assets/lockscreen-clean.jpg';
 
-// New Year story 1080×1920: a phone lock screen. 23:59 turns to 00:00, the date
-// becomes 1 January, and a notification from UBD drops in. Pure function of `t`.
+// New Year story 1080×1920 on the owner's own iPhone lock screen (clock removed from
+// the screenshot). A glass clock goes 23:59 → 00:00 while it snows, then the wish.
+// Pure function of `t` (seconds).
 
 export const LS_FPS = 30;
-export const LS_DURATION = 10;
+export const LS_DURATION = 9;
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = (x) => 1 - (1 - x) ** 3;
 const easeInOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
-const backOut = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
 const rnd = (i, k = 0) => {
   const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
 /* ---------- timeline ---------- */
-const MIDNIGHT = 2.3; // digits roll over
-const NOTE = 3.4; // notification drops in
-const TITLE = 4.7;
-const YEAR = 5.5;
+const MIDNIGHT = 2.0;
+const TITLE = 3.1;
+const LINE = 3.9;
+const SIGN = 4.6;
 
-const OLD = '23:59';
-const NEW = '00:00';
+/* ---------- screenshot placement (924×2000 → fits the story height) ---------- */
+const SW = 924;
+const SH = 2000;
+const S = 1920 / SH;
+const SX = (1080 - SW * S) / 2;
 
-/* ---------- wallpaper lights ---------- */
-const ORBS = Array.from({ length: 16 }, (_, i) => ({
-  x: rnd(i, 1) * 1080,
-  y: 200 + rnd(i, 2) * 1600,
-  r: 60 + rnd(i, 3) * 150,
-  hue: ['255, 200, 120', '255, 140, 170', '170, 150, 255', '255, 220, 160'][i % 4],
-  drift: 8 + rnd(i, 4) * 16,
-  ph: rnd(i, 5) * 6.28,
-}));
-const SPARKS = Array.from({ length: 40 }, (_, i) => ({
-  a: rnd(i, 11) * Math.PI * 2,
-  d: 140 + rnd(i, 12) * 380,
-  s: 3 + rnd(i, 13) * 5,
-}));
+/* ---------- iOS-style tall glass digits (stroke paths in a 150×825 box) ---------- */
+const DIGITS = {
+  0: 'M25,75 A50,50 0 0 1 125,75 L125,750 A50,50 0 0 1 25,750 Z',
+  2: 'M25,300 L25,75 A50,50 0 0 1 125,75 L125,330 L25,800 L125,800',
+  3: 'M25,120 L25,75 A50,50 0 0 1 125,75 L125,340 A50,50 0 0 1 75,390 L58,390 M75,390 A50,50 0 0 1 125,440 L125,750 A50,50 0 0 1 25,750 L25,705',
+  5: 'M125,25 L25,25 L25,440 A50,50 0 0 1 125,440 L125,750 A50,50 0 0 1 25,750 L25,695',
+  9: 'M125,75 A50,50 0 0 0 25,75 L25,360 A50,50 0 0 0 125,360 M125,75 L125,750 A50,50 0 0 1 25,750 L25,695',
+};
+const DW = 150;
+const DH = 825;
+const GAP = 22;
+const COLON = 70;
+// clock box on the screenshot: same place and height as the original 9:26
+const CLOCK_TOP = 295;
+const CLOCK_W = DW * 4 + COLON + GAP * 4;
+const CLOCK_LEFT = (SW - CLOCK_W) / 2;
+
+const Glass = ({ d, opacity = 1, blur = 0, dy = 0 }) => (
+  <g opacity={opacity} transform={`translate(0 ${dy})`} filter={blur > 0.2 ? `url(#ls-blur-${Math.round(blur)})` : undefined}>
+    <path d={d} fill="none" stroke="rgba(52, 66, 88, .5)" strokeWidth="54" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={d} fill="none" stroke="url(#ls-glass)" strokeWidth="50" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={d} fill="none" stroke="url(#ls-sheen)" strokeWidth="50" strokeLinecap="round" strokeLinejoin="round" />
+  </g>
+);
 
 const Clock = ({ t }) => {
+  const from = '2359';
+  const to = '0000';
+  const slots = [0, 1, 'colon', 2, 3];
+  let x = 0;
   return (
-    <div className="ls__clock">
-      {OLD.split('').map((ch, k) => {
-        if (ch === ':') return <span key={k} className="ls__colon">:</span>;
-        const changes = ch !== NEW[k];
-        // right-most digits roll first, like a counter
-        const p = changes ? easeInOut(prog(t, MIDNIGHT + (4 - k) * 0.06, MIDNIGHT + 0.5 + (4 - k) * 0.06)) : 0;
-        return (
-          <span key={k} className="ls__digit">
-            <span style={{ transform: `translateY(${-p * 100}%)`, opacity: 1 - p, filter: `blur(${Math.sin(p * Math.PI) * 4}px)` }}>{ch}</span>
-            {changes ? (
-              <span style={{ transform: `translateY(${(1 - p) * 100}%)`, opacity: p, filter: `blur(${Math.sin(p * Math.PI) * 4}px)` }}>{NEW[k]}</span>
-            ) : null}
-          </span>
-        );
-      })}
-    </div>
+    <svg className="ls__clock" viewBox={`0 0 ${CLOCK_W} ${DH}`} width={CLOCK_W} height={DH} style={{ left: CLOCK_LEFT, top: CLOCK_TOP }} overflow="visible">
+      <defs>
+        <linearGradient id="ls-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#dbe7f6" stopOpacity="0.95" />
+          <stop offset="0.5" stopColor="#bccbe0" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#a5b6cd" stopOpacity="0.92" />
+        </linearGradient>
+        <linearGradient id="ls-sheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.8" stopColor="#3c4d66" stopOpacity="0.08" />
+          <stop offset="1" stopColor="#3c4d66" stopOpacity="0.16" />
+        </linearGradient>
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((b) => (
+          <filter key={b} id={`ls-blur-${b}`} x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation={`${b * 0.6} ${b * 2}`} /></filter>
+        ))}
+        <filter id="ls-shadow" x="-10%" y="-5%" width="120%" height="110%">
+          <feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="#1d2738" floodOpacity="0.28" />
+        </filter>
+      </defs>
+      <g filter="url(#ls-shadow)">
+        {slots.map((slot, k) => {
+          if (slot === 'colon') {
+            const cx = x + COLON / 2 - GAP / 2;
+            x += COLON + GAP;
+            return (
+              <g key="colon">
+                {[245, 585].map((cy) => (
+                  <g key={cy}>
+                    <circle cx={cx} cy={cy} r="29" fill="rgba(52, 66, 88, .5)" />
+                    <circle cx={cx} cy={cy} r="27" fill="#c6d4e7" />
+                  </g>
+                ))}
+              </g>
+            );
+          }
+          const left = x;
+          x += DW + GAP;
+          const changes = from[slot] !== to[slot];
+          // right-most digit turns first, the others follow a beat later
+          const start = MIDNIGHT + (3 - slot) * 0.09;
+          const p = changes ? easeInOut(prog(t, start, start + 0.6)) : 0;
+          return (
+            <g key={k} transform={`translate(${left} 0)`}>
+              {p < 1 ? <Glass d={DIGITS[from[slot]]} opacity={1 - p} blur={Math.sin(p * Math.PI) * 8} dy={p * 60} /> : null}
+              {p > 0 ? <Glass d={DIGITS[to[slot]]} opacity={p} blur={Math.sin(p * Math.PI) * 8} dy={(1 - p) * -60} /> : null}
+            </g>
+          );
+        })}
+      </g>
+    </svg>
   );
 };
 
+/* ---------- snow ---------- */
+const FLAKES = Array.from({ length: 150 }, (_, i) => ({
+  x: rnd(i, 1) * 1080,
+  y0: rnd(i, 2) * 2000 - 60,
+  speed: 55 + rnd(i, 3) * 85,
+  r: 2 + rnd(i, 4) ** 2 * 7,
+  sway: 10 + rnd(i, 5) * 30,
+  ph: rnd(i, 6) * 6.28,
+}));
+
+const Snow = ({ t }) => (
+  <svg className="ls__snow" viewBox="0 0 1080 1920" width="1080" height="1920">
+    <defs>
+      <radialGradient id="ls-flake">
+        <stop offset="0" stopColor="#fff" stopOpacity="1" />
+        <stop offset="0.6" stopColor="#fff" stopOpacity="0.7" />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    {FLAKES.map((f, i) => {
+      const y = ((f.y0 + f.speed * t) % 2000) - 40;
+      const x = f.x + Math.sin(t * 0.8 + f.ph) * f.sway;
+      return <circle key={i} cx={x} cy={y} r={f.r} fill="url(#ls-flake)" opacity={0.45 + (f.r / 9) * 0.5} />;
+    })}
+  </svg>
+);
+
 export const LS_SFX = [
-  { t: MIDNIGHT, kind: 'tick', pitch: 1.1, gain: 0.6 },
-  { t: MIDNIGHT + 0.12, kind: 'tick', pitch: 1.25, gain: 0.6 },
-  { t: MIDNIGHT + 0.3, kind: 'chime', pitch: 1, gain: 0.45 },
-  { t: NOTE + 0.05, kind: 'notify' },
-  { t: TITLE + 0.1, kind: 'jingle', gain: 0.45 },
-  { t: YEAR, kind: 'bell', pitch: 1.2, gain: 0.35 },
+  { t: MIDNIGHT + 0.05, kind: 'tick', pitch: 1.2, gain: 0.5 },
+  { t: MIDNIGHT + 0.25, kind: 'chime', pitch: 1, gain: 0.5 },
+  { t: TITLE + 0.05, kind: 'jingle', gain: 0.4 },
+  { t: SIGN, kind: 'bell', pitch: 1.2, gain: 0.3 },
 ];
 
-export const lsImages = () => [LOGO_URL];
+export const lsImages = () => [LOGO_URL, WALL];
 
 export default function LockScreen({ t }) {
-  const on = easeOut(prog(t, 0, 0.9));
-  const dateSwap = easeInOut(prog(t, MIDNIGHT + 0.2, MIDNIGHT + 0.7));
-  const bloom = prog(t, MIDNIGHT + 0.25, MIDNIGHT + 2.2);
-  const note = prog(t, NOTE, NOTE + 0.6);
-  const noteIn = backOut(note);
-  const title = (k) => easeOut(prog(t, TITLE + k * 0.07, TITLE + 0.9 + k * 0.07));
-  const year = easeOut(prog(t, YEAR, YEAR + 0.9));
-  const warm = easeOut(prog(t, MIDNIGHT, MIDNIGHT + 1.5));
+  const title = (k) => easeOut(prog(t, TITLE + k * 0.06, TITLE + 0.9 + k * 0.06));
+  const line = easeOut(prog(t, LINE, LINE + 0.8));
+  const sign = easeOut(prog(t, SIGN, SIGN + 0.8));
   return (
     <div className="ls">
-      <div className="ls__wall" style={{ opacity: on }} />
-      <div className="ls__warm" style={{ opacity: warm }} />
-      {ORBS.map((o, i) => (
-        <span key={i} className="ls__orb" style={{
-          left: o.x + Math.sin(t * 0.4 + o.ph) * o.drift, top: o.y + Math.cos(t * 0.3 + o.ph) * o.drift,
-          width: o.r * 2, height: o.r * 2, opacity: on * (0.35 + 0.25 * Math.sin(t * 0.8 + o.ph)),
-          background: `radial-gradient(closest-side, rgba(${o.hue}, .55), rgba(${o.hue}, 0))`,
-        }} />
-      ))}
-      {bloom > 0 && bloom < 1
-        ? SPARKS.map((s, i) => {
-          const d = s.d * easeOut(bloom);
-          return <span key={i} className="ls__spark" style={{ left: 540 + Math.cos(s.a) * d, top: 470 + Math.sin(s.a) * d * 0.7, width: s.s, height: s.s, opacity: (1 - bloom) * 0.9 }} />;
-        })
-        : null}
-
-      <div className="ls__top" style={{ opacity: on }}>
-        <div className="ls__date">
-          <span style={{ opacity: 1 - dateSwap, transform: `translateY(${-dateSwap * 20}px)` }}>Πέμπτη 31 Δεκεμβρίου</span>
-          <span style={{ opacity: dateSwap, transform: `translateY(${(1 - dateSwap) * 20}px)` }}>Παρασκευή 1 Ιανουαρίου</span>
-        </div>
+      {/* soft fill on the narrow sides */}
+      <div className="ls__side" style={{ backgroundImage: `url(${WALL})` }} />
+      <div className="ls__screen" style={{ left: SX, width: SW, height: SH, transform: `scale(${S})` }}>
+        <img src={WALL} alt="" className="ls__wall" />
         <Clock t={t} />
       </div>
-
-      {note > 0 ? (
-        <div className="ls__note" style={{ opacity: clamp(note * 2.5), transform: `translateY(${(1 - noteIn) * -60}px) scale(${0.9 + 0.1 * noteIn})` }}>
-          <div className="ls__icon"><img src={LOGO_URL} alt="" /></div>
-          <div className="ls__note-body">
-            <div className="ls__note-head"><b>UBD</b><span>τώρα</span></div>
-            <p>Καλή Χρονιά! ✨ Σας ευχόμαστε ένα 2027 γεμάτο υγεία, χαρά και δημιουργία!</p>
-          </div>
-        </div>
-      ) : null}
-
+      <Snow t={t} />
       <div className="ls__wish">
         <h1>
           {'Καλή Χρονιά!'.split('').map((ch, k) => (
-            <span key={k} style={{ opacity: title(k), transform: `translateY(${(1 - title(k)) * 24}px)`, filter: `blur(${(1 - title(k)) * 6}px)` }}>
+            <span key={k} style={{ opacity: title(k), transform: `translateY(${(1 - title(k)) * 20}px)`, filter: `blur(${(1 - title(k)) * 6}px)` }}>
               {ch === ' ' ? '\u00a0' : ch}
             </span>
           ))}
         </h1>
-        <p style={{ opacity: year, letterSpacing: `${0.6 - 0.25 * year}em` }}>2027</p>
+        <p style={{ opacity: line, transform: `translateY(${(1 - line) * 14}px)` }}>Ευτυχισμένο &amp; δημιουργικό 2027!</p>
+        <img src={LOGO_URL} alt="UBD" style={{ opacity: sign }} />
       </div>
-
-      <div className="ls__bottom" style={{ opacity: on }}>
-        <span className="ls__btn"><Flashlight size={46} strokeWidth={1.8} /></span>
-        <span className="ls__btn"><Camera size={46} strokeWidth={1.8} /></span>
-      </div>
-      <div className="ls__home" style={{ opacity: on }} />
     </div>
   );
 }
