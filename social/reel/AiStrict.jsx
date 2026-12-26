@@ -1,5 +1,8 @@
 import React from 'react';
 import { LOGO_URL } from './Reel2026';
+import POSTER_SUMMER from '../assets/ai-posters/summer.jpg';
+import POSTER_FOUNDER from '../assets/ai-posters/founder.jpg';
+import POSTER_STOP from '../assets/ai-posters/stop.jpg';
 
 // Reel 1080×1920: one hard sentence per screen, each with its own small animated object
 // (prompt box, enter key, upload, stopwatch, bulb, glitch, switch, checklist…), varied
@@ -21,11 +24,11 @@ const SCREENS = [
   { text: 'Τότε δες αυτό μέχρι το τέλος.', d: 1.9, vis: 'eyes', top: true, enter: 'up', bg: 'light', pal: 'light' },
   { text: 'Έγραψες ένα prompt.', d: 1.9, vis: 'prompt', top: true, enter: 'up', pal: 'teal' },
   { text: 'Πάτησες enter.', d: 1.5, vis: 'enter', top: true, enter: 'zoom', pal: 'blue' },
-  { text: 'Το ανέβασες.', d: 1.6, vis: 'upload', top: true, enter: 'left', pal: 'indigo' },
+  { text: 'Το ανέβασες.', d: 2.0, vis: 'upload', top: true, enter: 'left', pal: 'indigo' },
   { text: 'Σε ένα λεπτό.', d: 1.8, vis: 'watch', top: true, enter: 'up', pal: 'maroon' },
   { text: 'Αυτό δεν είναι έξυπνο.', d: 1.8, vis: 'bulb', top: true, enter: 'drop', bg: 'light', pal: 'light' },
-  { text: 'Είναι τεμπελιά.', d: 2.1, vis: 'glitch', enter: 'zoom', big: true, pal: 'red' },
-  { text: 'Το AI δεν σκέφτεται για σένα.', d: 1.9, vis: 'think', top: true, enter: 'up', pal: 'purple' },
+  { text: 'Είναι τεμπελιά.', d: 2.5, vis: 'glitch', enter: 'zoom', big: true, pal: 'red' },
+  { text: 'Το AI δεν σκέφτεται για σένα.', d: 2.4, vis: 'think', top: true, enter: 'up', pal: 'purple' },
   { text: 'Δεν ξέρει την επιχείρησή σου, ούτε τους πελάτες σου.', d: 2.4, vis: 'people', top: true, enter: 'left', pal: 'slate' },
   { text: 'Εσύ τους ξέρεις.', d: 2.0, vis: 'peopleGold', top: true, enter: 'zoom', bg: 'light', pal: 'light' },
   { text: 'Αν δεν ξέρεις να το ελέγξεις, μην το χρησιμοποιείς καθόλου.', d: 2.8, vis: 'switchOff', top: true, enter: 'up', pal: 'green' },
@@ -74,7 +77,10 @@ const Upload = ({ l }) => {
   const done = l > 1.15;
   return (
     <div className="as__upload">
-      <div className="as__up-icon" style={{ transform: `translateY(${-Math.sin(l * 6) * 10}px)` }}>{done ? '✓' : '↑'}</div>
+      <div className="as__up-card" style={{ transform: `rotate(${-3 + Math.sin(l * 2) * 1.5}deg) scale(${0.9 + 0.1 * easeOut(prog(l, 0, 0.4))})` }}>
+        <img src={POSTER_SUMMER} alt="" />
+        {done ? <span className="as__up-done" style={{ transform: `scale(${backOut(prog(l, 1.15, 1.45))})` }}>✓</span> : null}
+      </div>
       <div className="as__bar-track"><span className="as__bar-fill" style={{ transform: `scaleX(${p})` }} /></div>
       <div className="as__up-label">{done ? 'Δημοσιεύτηκε' : `Ανέβασμα… ${Math.round(p * 100)}%`}</div>
     </div>
@@ -115,17 +121,13 @@ const Bulb = ({ l }) => {
 };
 
 const Think = ({ l }) => {
-  const stop = l > 1.2;
+  const q = backOut(prog(l, 0.9, 1.25));
   return (
     <div className="as__think">
-      <span className="as__spark" style={{ transform: `rotate(${stop ? 0 : l * 120}deg) scale(${stop ? 0.9 : 1})`, opacity: stop ? 0.45 : 1 }}>✦</span>
-      <div className="as__dots">
-        {stop ? (
-          <span className="as__q" style={{ transform: `scale(${backOut(prog(l, 1.2, 1.5))})` }}>?</span>
-        ) : (
-          [0, 1, 2].map((i) => <i key={i} style={{ opacity: 0.3 + 0.7 * Math.max(0, Math.sin(l * 9 - i * 1.1)) }} />)
-        )}
+      <div className="as__poster as__poster--stop" style={{ transform: `rotate(${3 - easeOut(prog(l, 0, 0.5)) * 1}deg) scale(${0.85 + 0.15 * easeOut(prog(l, 0, 0.5))})` }}>
+        <img src={POSTER_STOP} alt="" />
       </div>
+      <span className="as__qbubble as__qbubble--think" style={{ transform: `scale(${q})` }}>?</span>
     </div>
   );
 };
@@ -349,6 +351,20 @@ const Screen = ({ s, t }) => {
   const shake = s.big && l < 0.4 ? Math.sin(l * 80) * 16 * (1 - l / 0.4) : 0;
   return (
     <div className="as__screen" style={{ ...wrap, transform: `translateX(${shake}px)` }}>
+      {s.vis === 'glitch' ? (
+        <div className="as__wall">
+          {[[POSTER_SUMMER, -330, -360, -9], [POSTER_FOUNDER, 320, 330, 8]].map(([src, x, y, r], i) => {
+            const a = easeOut(prog(l, 0.05 + i * 0.12, 0.45 + i * 0.12));
+            const st = backOut(prog(l, 0.55 + i * 0.2, 0.8 + i * 0.2));
+            return (
+              <div key={i} className="as__poster as__poster--wall" style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y + (1 - a) * (i ? 400 : -400)}px)) rotate(${r}deg)`, opacity: a }}>
+                <img src={src} alt="" />
+                <span className="as__aistamp" style={{ opacity: st > 0 ? 1 : 0, transform: `translate(-50%, -50%) rotate(-14deg) scale(${2 - st})` }}>AI</span>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="as__stack" style={enterStyle(s.enter, k)}>
         {s.top ? <div className="as__vis">{vis}</div> : null}
         {text}
@@ -375,8 +391,8 @@ export const AS_SFX = [
       case 'upload': return [...base, { t: at + 1.15, kind: 'pop', pitch: 1.2, gain: 0.45 }];
       case 'watch': return [...base, ...Array.from({ length: 8 }, (_, i) => ({ t: at + 0.25 + i * 0.12, kind: 'tick', pitch: 1.3, gain: 0.45 })), { t: at + 1.25, kind: 'thud', pitch: 0.9, gain: 0.6 }];
       case 'bulb': return [{ t: at, kind: 'click' }, { t: at + 0.4, kind: 'filament', pitch: 1.1 }, { t: at + 0.7, kind: 'filament', pitch: 0.9 }, { t: at + 1.1, kind: 'thud', pitch: 0.8, gain: 0.55 }];
-      case 'glitch': return [{ t: at, kind: 'thud', pitch: 0.65, gain: 1 }, { t: at + 0.02, kind: 'buzz' }];
-      case 'think': return [...base, { t: at + 1.2, kind: 'pop', pitch: 0.7, gain: 0.5 }];
+      case 'glitch': return [{ t: at, kind: 'thud', pitch: 0.65, gain: 1 }, { t: at + 0.02, kind: 'buzz' }, { t: at + 0.6, kind: 'thud', pitch: 1.2, gain: 0.6 }, { t: at + 0.8, kind: 'thud', pitch: 1.3, gain: 0.6 }];
+      case 'think': return [...base, { t: at + 0.9, kind: 'pop', pitch: 0.7, gain: 0.5 }];
       case 'shop': return [...base, { t: at + 0.5, kind: 'cut', gain: 0.5 }, { t: at + 0.75, kind: 'cut', gain: 0.5 }];
       case 'people': return [...base, ...[0, 1, 2].map((i) => ({ t: at + 0.15 + i * 0.22, kind: 'pop', pitch: 1 + i * 0.1, gain: 0.3 })), { t: at + 0.8, kind: 'cut', gain: 0.5 }, { t: at + 1.05, kind: 'cut', gain: 0.5 }];
       case 'peopleGold': return [{ t: at, kind: 'thud', pitch: 0.85, gain: 0.8 }, ...[0, 1, 2].map((i) => ({ t: at + 0.7 + i * 0.25, kind: 'glock', pitch: [1.26, 1.5, 2][i], gain: 0.4 }))];
@@ -394,7 +410,7 @@ export const AS_SFX = [
   }),
 ];
 
-export const asImages = () => [LOGO_URL];
+export const asImages = () => [LOGO_URL, POSTER_SUMMER, POSTER_FOUNDER, POSTER_STOP];
 
 const PAL = {
   violet: ['#120926', '#6d28d9', '#c026d3', '#4338ca'],
