@@ -3719,3 +3719,25 @@ img.social-box__mark {
 .ai__bubble--good { background: #16202c; }
 .ai__fix { color: #0a7f97; }
 .ai__publish--ok { background: #0a7f97; color: #fff; }
+
+/* ---------- AI strict: kinetic typography (1080×1920, reel/AiStrict.jsx) ---------- */
+.as { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #080808; color: #f5f5f2; }
+.as__bg { position: absolute; inset: 0; background: radial-gradient(80% 55% at 50% 48%, #1a1a1a 0%, #0b0b0b 60%, #030303 100%); }
+.as__bg--gold { background: radial-gradient(70% 45% at 50% 48%, rgba(242, 190, 90, .32) 0%, rgba(120, 80, 20, .12) 45%, transparent 75%), radial-gradient(80% 55% at 50% 48%, #1d1710 0%, #0c0a07 60%, #040302 100%); }
+.as__red { position: absolute; inset: 0; background: radial-gradient(70% 50% at 50% 50%, #ff2d20, transparent 75%); }
+.as__grain { position: absolute; inset: 0; opacity: .07; background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+.as__screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 90px; text-align: center; }
+.as .as__text, .as .as__text *, .as .as__item, .as .as__url { font-family: 'Inter Display', 'Inter', sans-serif !important; }
+.as__text { margin: 0; font-size: 118px; font-weight: 900; line-height: 1.06; letter-spacing: -0.02em; }
+.as__w { display: inline-block; margin: 0 .14em; }
+.as__text--quiet { font-size: 96px; font-weight: 600; color: rgba(245, 245, 242, .7); }
+.as__text--red { font-size: 160px; color: #ff3b30; text-shadow: 0 0 60px rgba(255, 59, 48, .35); }
+.as__text--strong { font-size: 128px; }
+.as__text--gold { font-size: 112px; background: linear-gradient(180deg, #fff3d6 0%, #f2cf7c 55%, #c9953f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.as__text--gold .as__w { background: inherit; -webkit-background-clip: text; background-clip: text; }
+.as__bar { display: block; width: 260px; height: 12px; margin-top: 46px; border-radius: 6px; background: #f5f5f2; transform-origin: 50% 50%; }
+.as__list { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.as__item { font-size: 122px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; text-align: left; }
+.as__item--last { color: #f2cf7c; }
+.as__logo { width: 360px; height: auto; filter: brightness(0) invert(1); }
+.as__url { margin: 40px 0 0; font-size: 50px; font-weight: 600; letter-spacing: .08em; color: #f2cf7c; }

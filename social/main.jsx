@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
 import Reel2026, { reelImages, ReelCover, REEL_DURATION, REEL_SFX } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
+import AiStrict, { AS_FPS, AS_DURATION, AS_SFX, asImages } from './reel/AiStrict';
 import AiRight, { AI_FPS, AI_DURATION, AI_SFX, aiImages } from './reel/AiRight';
 import Marquee2027, { MQ_FPS, MQ_DURATION, MQ_SFX, mqImages } from './reel/Marquee2027';
 import LockScreen, { LS_FPS, LS_DURATION, LS_SFX, lsImages } from './reel/LockScreen';
@@ -47,6 +48,7 @@ if (reelId) {
   const REELS = {
     2026: { fps: REEL_2026.fps, duration: REEL_DURATION, sfx: REEL_SFX, images: reelImages,
       render: (t) => (params.has('cover') ? <ReelCover /> : <Reel2026 t={t} />) },
+    aistrict: { fps: AS_FPS, duration: AS_DURATION, sfx: AS_SFX, images: asImages, render: (t) => <AiStrict t={t} /> },
     ai: { fps: AI_FPS, duration: AI_DURATION, sfx: AI_SFX, images: aiImages, render: (t) => <AiRight t={t} /> },
     marquee: { fps: MQ_FPS, duration: MQ_DURATION, sfx: MQ_SFX, images: mqImages, render: (t) => <Marquee2027 t={t} /> },
     lockscreen: { fps: LS_FPS, duration: LS_DURATION, sfx: LS_SFX, images: lsImages, render: (t) => <LockScreen t={t} /> },

@@ -311,7 +311,21 @@ def ding(pitch=1.0):
     return np.stack([s * 0.95, s], 1)
 
 
+def thud(pitch=1.0):
+    # heavy, dry hit for a word landing: falling sine + soft transient
+    n = int(0.7 * SR)
+    t = np.arange(n) / SR
+    f = (95 * pitch) * np.exp(-t / 0.18) + 42 * pitch
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    body = np.sin(phase) * np.exp(-t / 0.22)
+    noise = rng.standard_normal(n) * env(n, 0.0005, 0.02)
+    trans = lowpass(noise, 2500) * 0.6
+    mono = (body * 0.8 + trans) * 0.55
+    return np.stack([mono, mono], 1)
+
+
 KINDS = {
+    'thud': lambda c: thud(c.get('pitch', 1)),
     'key': lambda c: key(c.get('pitch', 1)),
     'buzz': lambda c: buzz(),
     'ding': lambda c: ding(c.get('pitch', 1)),
