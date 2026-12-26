@@ -9,3 +9,6 @@ social/output
 
 # Reel site captures (regenerate with social/reel/capture-sites.cjs)
 social/assets/reel-clips/
+
+# third-party example images used only for local reel renders
+social/assets/ai-posters/
