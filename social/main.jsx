@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
 import Reel2026, { reelImages, ReelCover, REEL_DURATION, REEL_SFX } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
+import LockScreen, { LS_FPS, LS_DURATION, LS_SFX, lsImages } from './reel/LockScreen';
 import Simple2027, { S27_FPS, S27_DURATION, S27_SFX, s27Images } from './reel/Simple2027';
 import Vasilopita, { VP_FPS, VP_DURATION, VP_SFX, vpImages } from './reel/Vasilopita';
 import Lanterns2027, { LAN_FPS, LAN_DURATION, LAN_SFX, lanImages } from './reel/Lanterns';
@@ -44,6 +45,7 @@ if (reelId) {
   const REELS = {
     2026: { fps: REEL_2026.fps, duration: REEL_DURATION, sfx: REEL_SFX, images: reelImages,
       render: (t) => (params.has('cover') ? <ReelCover /> : <Reel2026 t={t} />) },
+    lockscreen: { fps: LS_FPS, duration: LS_DURATION, sfx: LS_SFX, images: lsImages, render: (t) => <LockScreen t={t} /> },
     simple2027: { fps: S27_FPS, duration: S27_DURATION, sfx: S27_SFX, images: s27Images, render: (t) => <Simple2027 t={t} /> },
     vasilopita: { fps: VP_FPS, duration: VP_DURATION, sfx: VP_SFX, images: vpImages, render: (t) => <Vasilopita t={t} /> },
     lanterns: { fps: LAN_FPS, duration: LAN_DURATION, sfx: LAN_SFX, images: lanImages, render: (t) => <Lanterns2027 t={t} /> },

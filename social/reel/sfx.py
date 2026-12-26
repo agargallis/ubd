@@ -181,7 +181,22 @@ def coin():
     return np.stack([mono, np.concatenate([np.zeros(int(0.006 * SR)), mono])[:n]], 1)
 
 
+def notify():
+    # a soft two-note message chime (our own, rising a fifth)
+    out = np.zeros((int(1.4 * SR), 2))
+    for start, f in [(0, 1318.5), (0.13, 1975.5)]:
+        n = int(1.1 * SR)
+        t = np.arange(n) / SR
+        tone = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t / 0.08)) * np.exp(-t / 0.32)
+        tone *= env(n, 0.003, 10) * 0.35
+        i = int(start * SR)
+        out[i:i + n, 0] += tone[: len(out) - i]
+        out[i:i + n, 1] += tone[: len(out) - i]
+    return out
+
+
 KINDS = {
+    'notify': lambda c: notify(),
     'cut': lambda c: cut(),
     'coin': lambda c: coin(),
     'musicbox': lambda c: musicbox(c.get('pitch', 1)),
