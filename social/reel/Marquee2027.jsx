@@ -139,48 +139,37 @@ const Sign = ({ t }) => {
   );
 };
 
-/* ---------- streamers falling after the flash ---------- */
-const PAPER = Array.from({ length: 55 }, (_, i) => ({
+/* ---------- snow behind the sign ---------- */
+const FLAKES = Array.from({ length: 140 }, (_, i) => ({
   x: rnd(i, 1) * 1080,
-  y0: -60 - rnd(i, 2) * 900,
-  speed: 170 + rnd(i, 3) * 160,
-  w: 9 + rnd(i, 4) * 8,
-  h: 18 + rnd(i, 5) * 20,
-  spin: 2 + rnd(i, 6) * 5,
-  sway: 20 + rnd(i, 7) * 50,
-  color: ['#f3d9a4', '#dfe6f2', '#f2a7b8', '#e8c47a', '#c9d3e6'][i % 5],
+  y0: rnd(i, 2) * 2000 - 60,
+  speed: 45 + rnd(i, 3) * 75,
+  r: 1.6 + rnd(i, 4) ** 2 * 5.5,
+  sway: 10 + rnd(i, 5) * 26,
+  ph: rnd(i, 6) * 6.28,
 }));
 
-const Streamers = ({ t }) => {
-  const a = t - FLASH;
-  if (a <= 0) return null;
-  return PAPER.map((p, i) => {
-    const y = p.y0 + p.speed * a;
-    if (y < -60 || y > 1980) return null;
-    const x = p.x + Math.sin(a * 1.4 + i) * p.sway;
-    return (
-      <span key={i} className="mq__paper" style={{
-        left: x, top: y, width: p.w, height: p.h, background: p.color,
-        transform: `translate(-50%, -50%) rotate(${a * p.spin * 40 + i * 37}deg) scaleX(${Math.cos(a * p.spin + i)})`,
-      }} />
-    );
-  });
-};
+const Snow = ({ t, k }) => (
+  <svg className="mq__svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+    {FLAKES.map((f, i) => {
+      const y = ((f.y0 + f.speed * t) % 2000) - 40;
+      const x = f.x + Math.sin(t * 0.8 + f.ph) * f.sway;
+      return <circle key={i} cx={x} cy={y} r={f.r} fill="#f4f7ff" opacity={k * (0.35 + (f.r / 7) * 0.55)} />;
+    })}
+  </svg>
+);
 
 /* ---------- stars ---------- */
 const STARS = Array.from({ length: 110 }, (_, i) => ({ x: rnd(i, 21) * 1080, y: rnd(i, 22) * 1920, r: 0.8 + rnd(i, 23) * 1.8, ph: rnd(i, 24) * 6.28 }));
 
 export const MQ_SFX = [
-  ...[0, 4, 7, 12, 9, 12, 16, 14, 19, 24].map((semi, k) => ({
-    t: WRITE[0] + 0.1 + (k * (WRITE[1] - WRITE[0] - 0.2)) / 10,
-    kind: 'glock',
-    pitch: 2 ** (semi / 12) * 0.8,
-    gain: 0.5 + k * 0.03,
-  })),
-  { t: FLASH - 0.05, kind: 'chime', pitch: 1.12, gain: 0.6 },
-  { t: FLASH, kind: 'jingle' },
-  { t: TITLE + 0.1, kind: 'pop', pitch: 1.1, gain: 0.45 },
-  { t: SIGN + 0.1, kind: 'bell', pitch: 1.2, gain: 0.4 },
+  { t: 0, kind: 'wind', gain: 0.4 }, // a soft winter air under everything
+  // little filament clicks as the bulbs come on
+  ...Array.from({ length: 18 }, (_, k) => ({ t: WRITE[0] + 0.1 + (k * (WRITE[1] - WRITE[0] - 0.2)) / 18, kind: 'filament', pitch: 0.9 + (k % 5) * 0.06, gain: 0.35 })),
+  { t: FLASH - 0.15, kind: 'pad', gain: 0.9 }, // warm chord as the sign lights up
+  { t: FLASH, kind: 'shimmer', gain: 1.6 },
+  { t: TITLE, kind: 'harp', gain: 1.5 }, // a harp run under «Καλή Χρονιά!»
+  { t: SIGN + 0.1, kind: 'harp', pitch: 0.75, gain: 0.9 },
 ];
 
 export const mqImages = () => [LOGO_URL];
@@ -202,9 +191,9 @@ export default function Marquee2027({ t }) {
           <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={bg * (0.18 + 0.32 * (0.5 + 0.5 * Math.sin(t * 1.5 + s.ph)))} />
         ))}
       </svg>
+      <Snow t={t} k={bg} />
       <div className="mq__aura" style={{ opacity: 0.4 + 0.6 * glow + flash * 0.5 }} />
       <Sign t={t} />
-      <Streamers t={t} />
       <div className="mq__text">
         <h1 className="mq__title">
           {'Καλή Χρονιά!'.split('').map((ch, k) => (

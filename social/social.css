@@ -3604,8 +3604,12 @@ img.social-box__mark {
 
 /* ---------- Marquee New Year story 2027 (1080×1920, reel/Marquee2027.jsx) ---------- */
 @font-face {
-  font-family: 'Noto Serif Display'; font-style: italic; font-weight: 500; font-display: block;
-  src: url('./assets/fonts/noto-serif-display-italic.ttf') format('truetype');
+  font-family: 'Caudex'; font-style: italic; font-weight: 400; font-display: block;
+  src: url('./assets/fonts/caudex-italic.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Caudex'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('./assets/fonts/caudex-regular.ttf') format('truetype');
 }
 .mq { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050817; color: #fff8ec; text-align: center; }
 .mq__bg { position: absolute; inset: 0; background: radial-gradient(100% 60% at 50% 36%, #1b2558 0%, #0f1640 40%, #080c26 72%, #04060f 100%); }
@@ -3618,18 +3622,18 @@ img.social-box__mark {
 .mq__aura { position: absolute; left: 50%; top: 640px; width: 1200px; height: 800px; transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(255, 207, 125, .22), rgba(242, 167, 184, .07) 60%, transparent); }
 .mq__svg { position: absolute; inset: 0; }
-.mq__paper { position: absolute; border-radius: 2px; opacity: .85; box-shadow: 0 0 6px rgba(255, 230, 180, .25); }
 .mq__flash { position: absolute; inset: 0; background: #fff3d6; pointer-events: none; }
 .mq__text { position: absolute; left: 0; right: 0; top: 885px; }
-.mq__title { margin: 0; font-size: 150px; font-weight: 500; line-height: 1.1; }
+.mq__title { margin: 0; font-size: 150px; font-weight: 400; line-height: 1.1; }
 .mq__title span {
   display: inline-block;
   background: linear-gradient(180deg, #fff6e2 0%, #f3d9a4 50%, #d9a85b 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 6px 26px rgba(243, 200, 120, .35));
 }
-.mq__wish { margin: 34px 0 0; font-size: 50px; line-height: 1.35; color: rgba(255, 248, 236, .9); }
-.mq__sign { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 60px; font-size: 36px; color: #f3d9a4; }
+.mq__wish { margin: 30px 0 0; font-size: 54px; line-height: 1.35; color: rgba(255, 248, 236, .9); }
+.mq__sign { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 56px; font-size: 40px; color: #f3d9a4; }
 .mq__rule { width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #f3d9a4, transparent); }
 .mq__logo { display: block; margin: 30px auto 0; width: 130px; height: auto; filter: brightness(0) invert(1); }
-.mq .mq__title, .mq .mq__title * { font-family: 'Noto Serif Display', Georgia, serif !important; font-style: italic; }
+.mq, .mq * { font-family: 'Caudex', Georgia, serif !important; }
+.mq__title, .mq__title *, .mq__wish { font-style: italic; }

@@ -195,7 +195,96 @@ def notify():
     return out
 
 
+def wind(length=10.5):
+    # soft winter air: slow-moving filtered noise
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal((n, 2))
+    cut = 380 + 220 * np.sin(2 * np.pi * 0.11 * t) + 120 * np.sin(2 * np.pi * 0.27 * t + 1)
+    out = np.stack([lowpass(lowpass(noise[:, c], cut), cut) for c in range(2)], 1)
+    fade = np.clip(t / 1.5, 0, 1) * np.clip((length - t) / 1.5, 0, 1)
+    return out * fade[:, None] * 0.55
+
+
+def filament(pitch=1.0):
+    # a tiny warm "tink" of a bulb coming on
+    n = int(0.25 * SR)
+    t = np.arange(n) / SR
+    click = rng.standard_normal(n) * env(n, 0.0004, 0.004)
+    click = click - lowpass(click, 1800)
+    tone = np.sin(2 * np.pi * 2300 * pitch * t) * env(n, 0.001, 0.03) * 0.25
+    hum = np.sin(2 * np.pi * 120 * t) * env(n, 0.002, 0.05) * 0.12
+    mono = (click * 0.45 + tone + hum) * 0.7
+    return np.stack([mono, mono], 1)
+
+
+def pad(length=4.5):
+    # warm major-ninth chord that swells in and fades
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    chord = [130.81, 196.0, 261.63, 329.63, 392.0, 587.33]  # C3 G3 C4 E4 G4 D5
+    l = np.zeros(n)
+    r = np.zeros(n)
+    for k, f in enumerate(chord):
+        for det, side in [(-0.6, 0), (0.6, 1)]:
+            w = np.sin(2 * np.pi * (f + det) * t + k) + 0.3 * np.sin(2 * np.pi * 2 * (f + det) * t)
+            (l if side == 0 else r)[:] += w / (1 + k * 0.35)
+    shape = np.clip(t / 0.9, 0, 1) ** 2 * np.exp(-np.maximum(t - 1.2, 0) / 1.4)
+    out = np.stack([lowpass(l, 1800), lowpass(r, 1800)], 1) * shape[:, None] * 0.09
+    return out
+
+
+def shimmer(length=2.2):
+    # airy high sparkle that rises and dissolves
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2))
+    for k in range(26):
+        f = 2400 * 2 ** (rng.random() * 1.6)
+        start = int(rng.random() ** 1.5 * (length - 0.6) * SR)
+        m = int(0.6 * SR)
+        tt = np.arange(m) / SR
+        s = np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.18) * env(m, 0.01, 10) * 0.05
+        pan = rng.random()
+        out[start:start + m, 0] += s * pan
+        out[start:start + m, 1] += s * (1 - pan)
+    return out
+
+
+def pluck(f, length=1.6):
+    # Karplus-Strong string: a harp-like pluck
+    n = int(length * SR)
+    period = max(2, int(SR / f))
+    buf = rng.uniform(-1, 1, period)
+    out = np.zeros(n)
+    for i in range(n):
+        j = i % period
+        out[i] = buf[j]
+        buf[j] = 0.996 * 0.5 * (buf[j] + buf[(j + 1) % period])
+    return out * env(n, 0.002, 10)
+
+
+def harp(pitch=1.0):
+    notes = [0, 2, 4, 7, 9, 12, 14, 16, 19]  # pentatonic run up
+    length = 2.8
+    n = int(length * SR)
+    out = np.zeros((n, 2))
+    for k, semi in enumerate(notes):
+        s = pluck(261.63 * pitch * 2 ** (semi / 12)) * 0.32
+        i = int(k * 0.085 * SR)
+        m = min(len(s), n - i)
+        pan = k / (len(notes) - 1)
+        out[i:i + m, 0] += s[:m] * (1 - 0.5 * pan)
+        out[i:i + m, 1] += s[:m] * (0.5 + 0.5 * pan)
+    return out
+
+
 KINDS = {
+    'wind': lambda c: wind(),
+    'filament': lambda c: filament(c.get('pitch', 1)),
+    'pad': lambda c: pad(),
+    'shimmer': lambda c: shimmer(),
+    'harp': lambda c: harp(c.get('pitch', 1)),
     'notify': lambda c: notify(),
     'cut': lambda c: cut(),
     'coin': lambda c: coin(),
