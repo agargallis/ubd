@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Sun, Moon, BriefcaseBusiness, Users, PhoneCall } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BriefcaseBusiness, Users, PhoneCall } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const HEADER_TRANSLATIONS = {
@@ -8,7 +8,6 @@ const HEADER_TRANSLATIONS = {
     services: 'Υπηρεσίες',
     about: 'Σχετικά Με Εμάς',
     contact: 'Επικοινωνία',
-    toggleTheme: 'Εναλλαγή Θέματος',
     greek: 'Ελληνικά',
     english: 'Αγγλικά',
   },
@@ -16,7 +15,6 @@ const HEADER_TRANSLATIONS = {
     services: 'Services',
     about: 'About Us',
     contact: 'Contact',
-    toggleTheme: 'Toggle theme',
     greek: 'Greek',
     english: 'English',
   },
@@ -48,7 +46,7 @@ const LanguageButton = ({ code, label, flag, isActive, onClick }) => (
   </button>
 );
 
-const Header = ({ theme, setTheme, language, setLanguage }) => {
+const Header = ({ theme, language, setLanguage }) => {
   const [activeSection, setActiveSection] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
@@ -82,10 +80,6 @@ const Header = ({ theme, setTheme, language, setLanguage }) => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
 
   useEffect(() => {
     if (location.pathname !== '/') {
@@ -229,29 +223,6 @@ const Header = ({ theme, setTheme, language, setLanguage }) => {
               />
             </div>
 
-            <motion.button
-              onClick={toggleTheme}
-              whileTap={{ scale: 0.88 }}
-              className="lux-theme-toggle p-2.5 rounded-full border border-border/60 transition-all duration-300 md:hover:bg-muted md:hover:scale-105 md:hover:shadow-[0_0_20px_rgba(73,226,255,0.35)] touch-manipulation [webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              aria-label={t.toggleTheme}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  className="block"
-                  initial={{ rotate: -120, scale: 0.4, opacity: 0 }}
-                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                  exit={{ rotate: 120, scale: 0.4, opacity: 0 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {theme === 'dark' ? (
-                    <Sun className="h-6 w-6 text-yellow-400" />
-                  ) : (
-                    <Moon className="h-6 w-6 text-slate-800" />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </motion.button>
           </div>
         </div>
       </div>

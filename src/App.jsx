@@ -62,12 +62,10 @@ function Site() {
     },
   };
 
-  const getInitialTheme = () => {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const storedPrefs = window.localStorage.getItem('theme');
-      if (typeof storedPrefs === 'string') {
-        return storedPrefs;
-      }
+  // Light by day, dark by night (real sunrise/sunset in Athens), decided in index.html.
+  const getCurrentTheme = () => {
+    if (typeof window !== 'undefined' && typeof window.__ubdTheme === 'function') {
+      return window.__ubdTheme();
     }
     return 'light';
   };
@@ -82,7 +80,7 @@ function Site() {
     return 'el';
   };
 
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [theme, setTheme] = useState(getCurrentTheme);
   const [language, setLanguage] = useState(getInitialLanguage);
   const [isIntroComplete, setIsIntroComplete] = useState(false);
   const appText = APP_TRANSLATIONS[language] || APP_TRANSLATIONS.el;
@@ -96,7 +94,7 @@ function Site() {
     root.classList.remove(theme === 'dark' ? 'light' : 'dark');
     root.classList.add(theme);
     root.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
+    root.style.background = '';
 
     const themeColor = theme === 'dark' ? '#060c17' : '#f1f8ff';
     const themeColorMeta = window.document.querySelector('meta[name="theme-color"]');
@@ -104,6 +102,12 @@ function Site() {
       themeColorMeta.setAttribute('content', themeColor);
     }
   }, [theme]);
+
+  // Follow sunrise and sunset while the page stays open.
+  useEffect(() => {
+    const id = window.setInterval(() => setTheme(getCurrentTheme()), 60 * 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('language', language);
@@ -131,7 +135,7 @@ function Site() {
             <link rel="icon" type="image/png" href="https://i.imgur.com/ESL8NlL.png" />
           </Helmet>
 
-          <Header theme={theme} setTheme={setTheme} language={language} setLanguage={setLanguage} />
+          <Header theme={theme} language={language} setLanguage={setLanguage} />
 
           <main className="relative z-10 pt-24 flex-1">
             <Routes>
