@@ -55,7 +55,7 @@ export const TESTIMONIAL_META = [
     link: 'https://maps.app.goo.gl/sXcV52CgP5E7NoyT7',
   },
     {
-    image: 'https://i.imgur.com/NzHvqVX.png',
+    image: '/liotrivi.webp',
     alt: 'Logo of the client Liotrivi',
     link: 'https://maps.app.goo.gl/hqPYVepDyMt8Gn9C9',
   },
