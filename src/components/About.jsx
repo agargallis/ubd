@@ -183,6 +183,12 @@ export const PROJECTS = [
   },
 ];
   
+// Former clients who helped us start; shown in a small thank-you note under the projects.
+const PAST_CLIENTS = [
+  { title: 'Άσπρο Πρόβατο', image: 'https://i.imgur.com/8mTd5fq.png', alt: 'Λογότυπο του Άσπρο Πρόβατο', link: 'https://aspro-provato.gr' },
+  { title: 'Molte Vita', image: 'https://i.imgur.com/onRphz0.png', alt: 'Λογότυπο του Molte Vita', link: 'https://moltevita.com' },
+];
+
 export const ABOUT_TRANSLATIONS = {
   el: {
     titlePrefix: 'Τα',
@@ -191,9 +197,7 @@ export const ABOUT_TRANSLATIONS = {
     prev: 'Προηγούμενα',
     next: 'Επόμενα',
     sponsor: 'Χορηγός',
-    thanks: 'Ένα μεγάλο ευχαριστώ στο',
-    thanksAnd: 'και στο',
-    thanksEnd: 'που μας εμπιστεύτηκαν στα πρώτα μας βήματα. Δεν συνεργαζόμαστε πλέον, αλλά κομμάτι της διαδρομής μας θα είναι πάντα δικό τους.',
+    thanks: 'Ευχαριστούμε για τα πρώτα μας βήματα',
   },
   en: {
     titlePrefix: 'Our',
@@ -202,9 +206,7 @@ export const ABOUT_TRANSLATIONS = {
     prev: 'Previous',
     next: 'Next',
     sponsor: 'Sponsor',
-    thanks: 'A big thank you to',
-    thanksAnd: 'and',
-    thanksEnd: 'who trusted us in our very first steps. We no longer work together, but part of our journey will always be theirs.',
+    thanks: 'Thank you for our first steps',
   },
 };
 
@@ -333,19 +335,22 @@ const About = ({ language }) => {
           <motion.span className="lux-rail-progress__fill" style={{ scaleX: progress }} />
         </div>
 
-        <motion.p
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 0.8, ease: LUX_EASE }}
           className="lux-thanks"
         >
-          <Heart className="lux-thanks__icon" aria-hidden="true" />
-          <span>
-            {t.thanks} <a href="https://aspro-provato.gr" target="_blank" rel="noopener noreferrer">Άσπρο Πρόβατο</a> {t.thanksAnd}{' '}
-            <a href="https://moltevita.com" target="_blank" rel="noopener noreferrer">Molte Vita</a> {t.thanksEnd}
-          </span>
-        </motion.p>
+          <p className="lux-thanks__label">{t.thanks}</p>
+          <div className="lux-thanks__logos">
+            {PAST_CLIENTS.map((client) => (
+              <a key={client.title} href={client.link} target="_blank" rel="noopener noreferrer" title={client.title} aria-label={client.title}>
+                <img src={client.image} alt={client.alt} loading="lazy" />
+              </a>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </section>
   );
