@@ -3467,3 +3467,30 @@ img.social-box__mark {
 }
 .ny__rule { width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #ffd37a, transparent); }
 .ny__logo { display: block; margin: 30px auto 0; width: 130px; height: auto; filter: brightness(0) invert(1); }
+
+/* ---------- New Year lanterns story 2027 (1080×1920, reel/Lanterns.jsx) ---------- */
+.lan {
+  position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #070a1e;
+  font-family: 'Whiz Bang', 'Segoe UI', Tahoma, sans-serif; color: #fff6ea;
+}
+.lan__bg { position: absolute; inset: 0; background: linear-gradient(180deg, #070b26 0%, #121a4a 45%, #2a2a62 72%, #3d2f5e 79%); }
+.lan__warm {
+  position: absolute; left: 50%; top: 640px; width: 1300px; height: 900px; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 160, 70, .22), rgba(255, 120, 60, .06) 60%, transparent);
+}
+.lan__svg { position: absolute; inset: 0; }
+.lan__text { position: absolute; left: 0; right: 0; top: 790px; text-align: center; }
+.lan__title { margin: 0; font-size: 136px; font-weight: 700; line-height: 1.05; }
+.lan__title span {
+  display: inline-block; margin: 0 .14em;
+  background: linear-gradient(180deg, #fff4d6 0%, #ffcf7a 55%, #ff9b45 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 30px rgba(255, 160, 70, .45));
+}
+.lan__wish { margin: 34px 0 0; font-size: 50px; line-height: 1.35; color: rgba(255, 246, 234, .92); }
+.lan__sign {
+  display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 52px;
+  font-size: 36px; color: #ffcf7a; letter-spacing: .02em;
+}
+.lan__rule { width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #ffcf7a, transparent); }
+.lan__logo { display: block; margin: 28px auto 0; width: 130px; height: auto; filter: brightness(0) invert(1); }

@@ -133,7 +133,31 @@ def firework():
     return out * 0.7
 
 
+def musicbox(pitch=1.0):
+    # music-box tine: clear fundamental, a faint metallic overtone, long ring
+    n = int(2.4 * SR)
+    t = np.arange(n) / SR
+    base = 523.25 * pitch  # C5
+    mono = np.zeros(n)
+    for ratio, amp, dec in [(1, 1, 1.1), (2, 0.18, 0.5), (5.95, 0.07, 0.07)]:
+        mono += amp * np.sin(2 * np.pi * base * ratio * t) * np.exp(-t / dec)
+    mono *= env(n, 0.0015, 10) * 0.32
+    d = int(0.008 * SR)
+    return np.stack([mono, np.concatenate([np.zeros(d), mono])[:n]], 1)
+
+
+def ignite():
+    # a soft flame "fwoomp"
+    n = int(0.7 * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    body = lowpass(lowpass(noise, 700), 700) * env(n, 0.04, 0.16) * 2.2
+    return np.stack([body, body], 1) * 0.5
+
+
 KINDS = {
+    'musicbox': lambda c: musicbox(c.get('pitch', 1)),
+    'ignite': lambda c: ignite(),
     'click': lambda c: click(),
     'firework': lambda c: firework(),
     'glock': lambda c: glock(c.get('pitch', 1)),
