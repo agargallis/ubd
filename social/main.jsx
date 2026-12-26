@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { POSTS } from './posts';
 import Reel2026, { reelImages, ReelCover, REEL_DURATION, REEL_SFX } from './reel/Reel2026';
 import { REEL_2026 } from './content/reel-2026';
+import NewYear, { NY_FPS, NY_DURATION, NY_SFX, NY_COVER_T, nyImages } from './reel/NewYear';
 import XmasStory, { XMAS_FPS, XMAS_DURATION, XMAS_SFX, xmasImages } from './reel/XmasStory';
 
 const params = new URLSearchParams(window.location.search);
@@ -40,6 +41,8 @@ if (reelId) {
   const REELS = {
     2026: { fps: REEL_2026.fps, duration: REEL_DURATION, sfx: REEL_SFX, images: reelImages,
       render: (t) => (params.has('cover') ? <ReelCover /> : <Reel2026 t={t} />) },
+    newyear: { fps: NY_FPS, duration: NY_DURATION, sfx: NY_SFX, images: nyImages,
+      render: (t) => <NewYear t={params.has('cover') ? NY_COVER_T : t} /> },
     xmas: { fps: XMAS_FPS, duration: XMAS_DURATION, sfx: XMAS_SFX, images: xmasImages, render: (t) => <XmasStory t={t} /> },
   };
   const reel = REELS[reelId];

@@ -103,7 +103,39 @@ def jingle(length=1.4):
     return out
 
 
+def click():
+    # mouse click: two tiny plastic clicks
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    c = rng.standard_normal(n) * env(n, 0.0003, 0.004)
+    c = c - lowpass(c, 900)
+    c2 = np.concatenate([np.zeros(int(0.045 * SR)), c * 0.6])[:n]
+    mono = (c + c2) * 0.5 + np.sin(2 * np.pi * 2100 * t) * env(n, 0.0005, 0.006) * 0.2
+    return np.stack([mono, mono], 1)
+
+
+def firework():
+    # soft thump, then a crackle that spreads in stereo
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    thump = np.sin(2 * np.pi * (55 + 40 * np.exp(-t / 0.05)) * t) * env(n, 0.003, 0.22) * 0.9
+    air = lowpass(rng.standard_normal(n), 900) * env(n, 0.002, 0.3) * 1.2
+    out = np.stack([thump + air, thump + air], 1)
+    for k in range(70):
+        start = int((0.18 + (rng.random() ** 1.6) * 1.5) * SR)
+        m = int(0.03 * SR)
+        hit = rng.standard_normal(m) * np.exp(-np.arange(m) / (0.003 * SR))
+        hit = hit - lowpass(hit, 2500)
+        g = 0.22 * (1 - (start / SR) / 2.0)
+        pan = rng.random()
+        out[start:start + m, 0] += hit * g * (0.3 + 0.7 * pan)
+        out[start:start + m, 1] += hit * g * (0.3 + 0.7 * (1 - pan))
+    return out * 0.7
+
+
 KINDS = {
+    'click': lambda c: click(),
+    'firework': lambda c: firework(),
     'glock': lambda c: glock(c.get('pitch', 1)),
     'jingle': lambda c: jingle(),
     'whoosh': lambda c: whoosh(),
