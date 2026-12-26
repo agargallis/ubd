@@ -1,0 +1,10 @@
+[{"t":0,"kind":"pad","gain":0.9},{"t":4.2,"kind":"pad","gain":0.9},{"t":0.05,"kind":"shimmer","gain":0.5},
+{"t":0.15,"kind":"tick","pitch":1},{"t":0.29,"kind":"tick","pitch":1.12},{"t":0.43,"kind":"tick","pitch":1.26},{"t":0.57,"kind":"tick","pitch":1.5},
+{"t":0.95,"kind":"pop","pitch":1.3,"gain":0.8},{"t":1.0,"kind":"whoosh","gain":0.5},
+{"t":1.3,"kind":"whoosh","gain":0.9},{"t":1.72,"kind":"thud","pitch":1,"gain":0.8},{"t":1.9,"kind":"pop","pitch":0.9,"gain":0.6},
+{"t":1.8,"kind":"whoosh","gain":0.9},{"t":2.22,"kind":"thud","pitch":1.15,"gain":0.8},
+{"t":2.35,"kind":"pop","pitch":1.0},{"t":2.45,"kind":"pop","pitch":1.2},{"t":2.55,"kind":"pop","pitch":1.45},
+{"t":2.5,"kind":"thud","pitch":0.7,"gain":0.9},{"t":2.65,"kind":"pop","pitch":1.6,"gain":0.6},
+{"t":3.05,"kind":"coin","gain":0.8},{"t":3.1,"kind":"chime","pitch":1.0,"gain":0.8},
+{"t":3.3,"kind":"shimmer","gain":0.8},{"t":3.65,"kind":"tick","pitch":1.3},{"t":3.95,"kind":"tick","pitch":1.6,"gain":0.7},
+{"t":6.3,"kind":"shimmer","gain":0.7},{"t":6.4,"kind":"chime","pitch":1.5,"gain":0.4}]

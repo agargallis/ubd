@@ -8,20 +8,20 @@ const html = `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><style>
 @font-face{font-family:'Comm';src:url('../assets/fonts/commissioner-greek.woff2') format('woff2');font-weight:300 800;unicode-range:U+0370-03FF}
 @font-face{font-family:'Comm';src:url('../assets/fonts/commissioner-latin.woff2') format('woff2');font-weight:300 800;unicode-range:U+0000-00FF,U+2000-206F,U+2191,U+2193}
 *{margin:0;box-sizing:border-box}
-body{width:1080px;height:1920px;overflow:hidden;font-family:'Comm',sans-serif;color:#fff;background:#050b15;position:relative}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'WB',sans-serif;color:#fff;background:#050b15;position:relative}
 .bg{position:absolute;inset:-200px;background:radial-gradient(40% 28% at 80% 20%,rgba(0,151,178,.5),transparent 70%),radial-gradient(38% 26% at 10% 60%,rgba(52,198,224,.24),transparent 70%),radial-gradient(40% 25% at 90% 92%,rgba(231,182,90,.18),transparent 70%),linear-gradient(170deg,#0d2240 0%,#07111f 60%,#050b15 100%)}
 .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:linear-gradient(#000,transparent 75%)}
 .top{position:absolute;top:300px;left:0;right:0;text-align:center}
 h1{font-family:'WB';font-weight:400;font-size:122px;line-height:1.02;letter-spacing:.01em}
 h1 span{display:inline-block;margin:0 .12em}
 h1 em{font-style:normal;color:#34c6e0;display:inline-block;margin:0 .12em}
-.sub{margin-top:30px;font-size:42px;font-weight:400;letter-spacing:.005em;color:#cfdbe6}
-.sub b{font-weight:700;color:#fff}
+.sub{margin-top:30px;font-size:44px;letter-spacing:.02em;color:#cfdbe6}
+.sub b{font-weight:400;color:#34c6e0}
 .card{position:absolute;left:80px;right:80px;height:300px;border-radius:44px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
 .c1{top:660px}.c2{top:996px;background:linear-gradient(135deg,#ffffff,#eef8fc)}
 .ring{position:absolute;inset:0;border-radius:44px;border:4px solid #34c6e0}
 .halo{position:absolute;inset:-14px;border-radius:56px;border:10px solid rgba(52,198,224,.2);filter:blur(1px)}
-.lbl{position:absolute;top:-24px;left:40px;padding:10px 26px;border-radius:99px;font-size:27px;font-weight:700;letter-spacing:.16em;background:#1c2f47;color:#fff}
+.lbl{position:absolute;top:-24px;left:40px;padding:10px 26px;border-radius:99px;font-size:28px;letter-spacing:.14em;background:#1c2f47;color:#fff}
 .c2 .lbl{background:linear-gradient(90deg,#34c6e0,#0097b2)}
 .old{height:200px}
 .w{display:inline-flex;align-items:baseline;font-family:'Syne';font-weight:800;letter-spacing:-.05em;line-height:1;font-size:150px;color:${INK};transform:translate(-6px,14px)}
@@ -29,9 +29,9 @@ h1 em{font-style:normal;color:#34c6e0;display:inline-block;margin:0 .12em}
 .lk{display:inline-block;margin-left:.05em;transform:translateY(-.5em)}.ch{display:block;width:.62em;height:.3em;overflow:visible}
 .shine{position:absolute;inset:0;border-radius:44px;overflow:hidden;pointer-events:none}
 .shine i{position:absolute;top:-20%;bottom:-20%;width:180px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg)}
-.vs{position:absolute;left:540px;top:978px;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#07111f;border:3px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-family:'Syne';font-weight:800;font-size:32px;z-index:3}
-.hint{position:absolute;top:1385px;left:0;right:0;text-align:center;font-size:34px;font-weight:500;letter-spacing:.04em;color:#9fb3c6}
-.hint i{display:inline-block;font-style:normal;margin-left:10px}
+.vs{position:absolute;left:540px;top:978px;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#07111f;border:3px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-family:'WB';font-size:36px;z-index:3}
+.hint{position:absolute;top:1385px;left:0;right:0;text-align:center;font-size:38px;letter-spacing:.06em;color:#9fb3c6}
+.hint i{display:inline-block;font-style:normal;margin-left:16px}
 .foot{position:absolute;bottom:150px;left:0;right:0;text-align:center;font-family:'WB';font-size:34px;letter-spacing:.14em;color:#6f8aa3}
 </style></head><body><div class="bg" id="bg"></div><div class="grid" id="grid"></div>
 <div class="top"><h1><span id="w1">Παλιό</span><span id="w2">ή</span><em id="w3">νέο</em><span id="w4">logo;</span></h1>
@@ -41,7 +41,7 @@ h1 em{font-style:normal;color:#34c6e0;display:inline-block;margin:0 .12em}
  <span class="w"><span id="nu" style="color:${CY}">u</span><span id="nb">b</span><span id="nd">d</span><span class="lk" id="nk">${chain({ bg: '#f8fcfe' })}</span></span>
  <div class="shine"><i id="sh"></i></div></div>
 <div class="vs" id="vs">VS</div>
-<p class="hint" id="hint">ψήφισε εδώ<i id="ar">↓</i></p>
+<p class="hint" id="hint">ψήφισε εδώ<i id="ar"><svg width="30" height="38" viewBox="0 0 30 38" style="vertical-align:-8px"><path d="M15 3v28M4 21l11 12 11-12" fill="none" stroke="#34c6e0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i></p>
 <div class="foot" id="foot">www.ubd.gr</div>
 <script>
 const $=id=>document.getElementById(id);
