@@ -1511,7 +1511,7 @@ a.lux-chip:hover {
   color: color-mix(in srgb, var(--lux-ink) 55%, transparent);
 }
 .lux-thanks__logos { display: flex; gap: 1.1rem; }
-.lux-thanks__logos a {
+.lux-thanks__logos span {
   display: inline-flex;
   width: 3.6rem;
   height: 3.6rem;
@@ -1523,5 +1523,5 @@ a.lux-chip:hover {
   opacity: 0.85;
   transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
-.lux-thanks__logos a:hover { filter: none; opacity: 1; transform: translateY(-2px); }
+.lux-thanks__logos span:hover { filter: none; opacity: 1; transform: translateY(-2px); }
 .lux-thanks__logos img { width: 100%; height: 100%; object-fit: cover; }

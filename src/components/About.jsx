@@ -185,8 +185,8 @@ export const PROJECTS = [
   
 // Former clients who helped us start; shown in a small thank-you note under the projects.
 const PAST_CLIENTS = [
-  { title: 'Άσπρο Πρόβατο', image: 'https://i.imgur.com/8mTd5fq.png', alt: 'Λογότυπο του Άσπρο Πρόβατο', link: 'https://aspro-provato.gr' },
-  { title: 'Molte Vita', image: 'https://i.imgur.com/onRphz0.png', alt: 'Λογότυπο του Molte Vita', link: 'https://moltevita.com' },
+  { title: 'Άσπρο Πρόβατο', image: 'https://i.imgur.com/8mTd5fq.png', alt: 'Λογότυπο του Άσπρο Πρόβατο' },
+  { title: 'Molte Vita', image: 'https://i.imgur.com/onRphz0.png', alt: 'Λογότυπο του Molte Vita' },
 ];
 
 export const ABOUT_TRANSLATIONS = {
@@ -345,9 +345,9 @@ const About = ({ language }) => {
           <p className="lux-thanks__label">{t.thanks}</p>
           <div className="lux-thanks__logos">
             {PAST_CLIENTS.map((client) => (
-              <a key={client.title} href={client.link} target="_blank" rel="noopener noreferrer" title={client.title} aria-label={client.title}>
+              <span key={client.title} title={client.title}>
                 <img src={client.image} alt={client.alt} loading="lazy" />
-              </a>
+              </span>
             ))}
           </div>
         </motion.div>
