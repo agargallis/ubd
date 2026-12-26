@@ -17,6 +17,8 @@ const typed = (s, p) => s.slice(0, Math.round(s.length * clamp(p)));
 
 // bg: dark | light | red | gold ; enter: up | zoom | left | drop ; vis: visual key ; top: visual above text
 const SCREENS = [
+  { text: 'Χρησιμοποιείς AI στην επιχείρησή σου;', d: 2.6, vis: 'ask', top: true, enter: 'zoom' },
+  { text: 'Τότε δες αυτό μέχρι το τέλος.', d: 2.3, vis: 'eyes', top: true, enter: 'up', bg: 'light' },
   { text: 'Έγραψες ένα prompt.', d: 2.2, vis: 'prompt', top: true, enter: 'up' },
   { text: 'Πάτησες enter.', d: 1.9, vis: 'enter', top: true, enter: 'zoom' },
   { text: 'Το ανέβασες.', d: 2.0, vis: 'upload', top: true, enter: 'left' },
@@ -33,7 +35,8 @@ const SCREENS = [
   { list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε τη σταλιά σου.'], d: 4.2, enter: 'up' },
   { text: 'Η μοίρα της επιχείρησής σου είναι στα χέρια σου.', d: 3.2, vis: 'control', top: true, enter: 'up', bg: 'gold' },
   { text: 'Όχι στα χέρια ενός prompt.', d: 2.6, vis: 'promptFall', top: true, enter: 'drop', bg: 'gold' },
-  { logo: true, d: 2.6, bg: 'gold' },
+  { text: 'Αποθήκευσέ το.', sub: 'Για την επόμενη φορά που θα πας να πατήσεις enter.', d: 3.2, vis: 'save', top: true, enter: 'zoom', bg: 'gold' },
+  { text: 'Ακολούθησε την UBD για περισσότερα.', d: 2.8, vis: 'logo', top: true, enter: 'up', bg: 'gold' },
 ];
 let acc = 0.25;
 SCREENS.forEach((s) => {
@@ -212,7 +215,46 @@ const Control = ({ l }) => {
   );
 };
 
+const Ask = ({ l }) => (
+  <div className="as__ask">
+    <span className="as__spark as__spark--big" style={{ transform: `scale(${backOut(prog(l, 0.05, 0.5))}) rotate(${l * 40}deg)` }}>✦</span>
+    <span className="as__qbubble" style={{ transform: `scale(${backOut(prog(l, 0.5, 0.85))})` }}>?</span>
+  </div>
+);
+
+const Eyes = ({ l }) => {
+  const look = Math.sin(l * 3) * 18;
+  return (
+    <div className="as__eyes" style={{ transform: `scale(${backOut(prog(l, 0.05, 0.45))})` }}>
+      {[0, 1].map((i) => (
+        <span key={i} className="as__eye">
+          <i style={{ transform: `translate(${look}px, 8px) scaleY(${l > 1.2 && l < 1.35 ? 0.1 : 1})` }} />
+        </span>
+      ))}
+    </div>
+  );
+};
+
+const Save = ({ l }) => {
+  const tap = l > 0.55 && l < 0.75 ? 0.85 : 1;
+  const fill = l > 0.65;
+  const burst = prog(l, 0.65, 1.2);
+  return (
+    <div className="as__save">
+      <span className="as__burst" style={{ opacity: (1 - burst) * (burst > 0 ? 1 : 0), transform: `scale(${0.6 + burst})` }} />
+      <svg width="240" height="300" viewBox="0 0 240 300" style={{ transform: `scale(${tap * backOut(prog(l, 0.05, 0.45))})` }}>
+        <path d="M30 20 H210 V280 L120 205 L30 280 Z" fill={fill ? '#f2cf7c' : 'none'} stroke="#f2cf7c" strokeWidth="18" strokeLinejoin="round" />
+      </svg>
+      <span className="as__finger" style={{ opacity: l > 0.2 && l < 1.1 ? 1 : 0, transform: `translate(${(1 - easeOut(prog(l, 0.2, 0.55))) * 120}px, ${(1 - easeOut(prog(l, 0.2, 0.55))) * 120}px)` }}>👆</span>
+    </div>
+  );
+};
+
 const VIS = {
+  ask: (l) => <Ask l={l} />,
+  eyes: (l) => <Eyes l={l} />,
+  save: (l) => <Save l={l} />,
+  logo: (l) => <img src={LOGO_URL} alt="" className="as__logo as__logo--small" style={{ opacity: easeOut(prog(l, 0.05, 0.5)), transform: `scale(${0.9 + 0.1 * easeOut(prog(l, 0.05, 0.5))})` }} />,
   prompt: (l) => <PromptBox l={l} />,
   enter: (l) => <EnterKey l={l} />,
   upload: (l) => <Upload l={l} />,
@@ -304,12 +346,16 @@ const Screen = ({ s, t }) => {
       <Words text={s.text} t0={s.at + 0.12} t={t} />
     </h1>
   );
+  const sub = s.sub ? (
+    <p className="as__sub" style={{ opacity: easeOut(prog(l, 0.9, 1.5)), transform: `translateY(${(1 - easeOut(prog(l, 0.9, 1.5))) * 20}px)` }}>{s.sub}</p>
+  ) : null;
   const shake = s.big && l < 0.4 ? Math.sin(l * 80) * 16 * (1 - l / 0.4) : 0;
   return (
     <div className="as__screen" style={{ ...wrap, transform: `translateX(${shake}px)` }}>
       <div className="as__stack" style={enterStyle(s.enter, k)}>
         {s.top ? <div className="as__vis">{vis}</div> : null}
         {text}
+        {sub}
         {!s.top && vis ? <div className="as__vis">{vis}</div> : null}
       </div>
     </div>
@@ -340,6 +386,10 @@ export const AS_SFX = [
       case 'switchOff': return [{ t: at, kind: 'thud', pitch: 0.85, gain: 0.85 }, { t: at + 0.5, kind: 'click' }];
       case 'switchGold': return [...base, { t: at + 0.2, kind: 'click' }, { t: at + 0.4, kind: 'glock', pitch: 1.5, gain: 0.35 }];
       case 'control': return [{ t: at - 0.1, kind: 'pad', gain: 0.8 }, { t: at, kind: 'thud', pitch: 1.1, gain: 0.6 }];
+      case 'ask': return [{ t: at, kind: 'thud', pitch: 1, gain: 0.8 }, { t: at + 0.5, kind: 'pop', pitch: 1.2, gain: 0.5 }];
+      case 'eyes': return [...base, { t: at + 0.1, kind: 'pop', pitch: 0.9, gain: 0.45 }, { t: at + 1.2, kind: 'tick', pitch: 1.6, gain: 0.35 }];
+      case 'save': return [{ t: at, kind: 'thud', pitch: 1.1, gain: 0.6 }, { t: at + 0.6, kind: 'click' }, { t: at + 0.65, kind: 'chime', pitch: 1.2, gain: 0.45 }];
+      case 'logo': return [...base, { t: at + 0.1, kind: 'bell', pitch: 1.2, gain: 0.4 }];
       case 'promptFall': return [{ t: at, kind: 'thud', pitch: 1, gain: 0.6 }, { t: at + 0.7, kind: 'whoosh', gain: 0.4 }];
       default: return base;
     }
