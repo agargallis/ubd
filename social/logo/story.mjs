@@ -28,7 +28,7 @@ h1 em{font-style:normal;color:#34c6e0}
 </style></head><body><div class="grid"></div>
 <div class="top"><span class="tag">ΔΗΜΟΣΚΟΠΗΣΗ</span><h1>Παλιό ή <em>νέο</em> logo;</h1><p class="sub">Η UBD αναβαθμίζεται. Εσύ τι λες;</p></div>
 <div class="cards">
- <div class="card old"><span class="lbl">ΠΑΛΙΟ</span><img src="old-logo.png"></div>
+ <div class="card old"><span class="lbl">ΠΑΛΙΟ</span><img src="old-logo-color.png"></div>
  <div class="card new"><span class="lbl">ΝΕΟ</span><span class="w"><span style="color:${CY}">u</span>bd<span class="lk">${chain({ bg: '#f8fcfe' })}</span></span></div>
 </div><div class="vs">VS</div>
 <p class="hint">ψήφισε εδώ ↓</p>
