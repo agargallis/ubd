@@ -155,7 +155,35 @@ def ignite():
     return np.stack([body, body], 1) * 0.5
 
 
+def cut():
+    # knife through soft cake: a short muffled scrape
+    n = int(0.42 * SR)
+    t = np.linspace(0, 1, n)
+    noise = rng.standard_normal(n)
+    body = lowpass(lowpass(noise, 1400), 1800) - lowpass(noise, 200) * 0.3
+    shape = np.sin(np.pi * t) ** 1.5
+    mono = body * shape * 0.9
+    return np.stack([mono, mono], 1)
+
+
+def coin():
+    # a gold coin: bright inharmonic ring, then two little bounces
+    n = int(1.8 * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for start, g in [(0, 1), (0.16, 0.5), (0.27, 0.28)]:
+        i = int(start * SR)
+        tt = t[: n - i]
+        hit = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt / d)
+                  for f, a, d in [(2637, 1, 0.5), (3951, 0.6, 0.35), (5588, 0.35, 0.2), (7040, 0.2, 0.1)])
+        out[i:] += hit * env(len(tt), 0.0005, 10) * g
+    mono = out * 0.22
+    return np.stack([mono, np.concatenate([np.zeros(int(0.006 * SR)), mono])[:n]], 1)
+
+
 KINDS = {
+    'cut': lambda c: cut(),
+    'coin': lambda c: coin(),
     'musicbox': lambda c: musicbox(c.get('pitch', 1)),
     'ignite': lambda c: ignite(),
     'click': lambda c: click(),
