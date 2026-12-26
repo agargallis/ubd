@@ -3,6 +3,16 @@ import { LOGO_URL } from './Reel2026';
 import POSTER_SUMMER from '../assets/ai-posters/summer.jpg';
 import POSTER_FOUNDER from '../assets/ai-posters/founder.jpg';
 import POSTER_STOP from '../assets/ai-posters/stop.jpg';
+import POSTER_IONIKOS from '../assets/ai-posters/ionikos.jpg';
+import POSTER_AMILLA from '../assets/ai-posters/amilla.jpg';
+import POSTER_STAFIDA from '../assets/ai-posters/stafida.jpg';
+import GPT_1 from '../assets/ai-posters/gpt1.jpg';
+import GPT_2 from '../assets/ai-posters/gpt2.jpg';
+import MINE from '../assets/ai-posters/mine.jpg';
+import CAR_1 from '../assets/ai-posters/car1.jpg';
+import CAR_2 from '../assets/ai-posters/car2.jpg';
+import CAR_3 from '../assets/ai-posters/car3.jpg';
+import VOICE from './aistrict-voice.json';
 
 // Reel 1080×1920: one hard sentence per screen, each with its own small animated object
 // (prompt box, enter key, upload, stopwatch, bulb, glitch, switch, checklist…), varied
@@ -18,33 +28,39 @@ const easeInOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const backOut = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
 const typed = (s, p) => s.slice(0, Math.round(s.length * clamp(p)));
 
-// bg: dark | light | red | gold ; enter: up | zoom | left | drop ; vis: visual key ; top: visual above text
+// Each screen is driven by one voice clip (assets/voice/aistrict-<v>.wav, timings in aistrict-voice.json).
+// bg: light | gold (text colour) ; pal: background palette ; enter: up | zoom | left | drop ; vis: visual key
+// hit: index of the spoken word that triggers the screen's key moment
 const SCREENS = [
-  { text: 'Χρησιμοποιείς AI στην επιχείρησή σου;', d: 2.2, vis: 'ask', top: true, enter: 'zoom', pal: 'violet' },
-  { text: 'Τότε δες αυτό μέχρι το τέλος.', d: 1.9, vis: 'eyes', top: true, enter: 'up', bg: 'light', pal: 'light' },
-  { text: 'Έγραψες ένα prompt.', d: 1.9, vis: 'prompt', top: true, enter: 'up', pal: 'teal' },
-  { text: 'Πάτησες enter.', d: 1.5, vis: 'enter', top: true, enter: 'zoom', pal: 'blue' },
-  { text: 'Το ανέβασες.', d: 2.0, vis: 'upload', top: true, enter: 'left', pal: 'indigo' },
-  { text: 'Σε ένα λεπτό.', d: 1.8, vis: 'watch', top: true, enter: 'up', pal: 'maroon' },
-  { text: 'Αυτό δεν είναι έξυπνο.', d: 1.8, vis: 'bulb', top: true, enter: 'drop', bg: 'light', pal: 'light' },
-  { text: 'Είναι τεμπελιά.', d: 2.5, vis: 'glitch', enter: 'zoom', big: true, pal: 'red' },
-  { text: 'Το AI δεν σκέφτεται για σένα.', d: 2.4, vis: 'think', top: true, enter: 'up', pal: 'purple' },
-  { text: 'Δεν ξέρει την επιχείρησή σου, ούτε τους πελάτες σου.', d: 2.4, vis: 'people', top: true, enter: 'left', pal: 'slate' },
-  { text: 'Εσύ τους ξέρεις.', d: 2.0, vis: 'peopleGold', top: true, enter: 'zoom', bg: 'light', pal: 'light' },
-  { text: 'Αν δεν ξέρεις να το ελέγξεις, μην το χρησιμοποιείς καθόλου.', d: 2.8, vis: 'switchOff', top: true, enter: 'up', pal: 'green' },
-  { head: 'Αν ξέρεις:', list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε τη σταλιά σου.'], d: 3.6, enter: 'up', pal: 'deep' },
-  { text: 'Η μοίρα της επιχείρησής σου είναι στα χέρια σου.', d: 2.6, vis: 'control', top: true, enter: 'up', bg: 'gold', pal: 'gold' },
-  { text: 'Όχι στα χέρια ενός prompt.', d: 2.1, vis: 'promptFall', top: true, enter: 'drop', bg: 'gold', pal: 'gold' },
-  { text: 'Αποθήκευσέ το.', sub: 'Για την επόμενη φορά που θα πας να πατήσεις enter.', d: 3.4, vis: 'save', top: true, enter: 'zoom', bg: 'gold', pal: 'gold', logo: true },
+  { v: 1, text: 'Χρησιμοποιείς τεχνητή νοημοσύνη στην επιχείρησή σου;', vis: 'ask', top: true, enter: 'zoom', pal: 'violet' },
+  { v: 2, text: 'Τότε δες αυτό μέχρι το τέλος.', vis: 'eyes', top: true, enter: 'up', bg: 'light', pal: 'light' },
+  { v: 3, text: 'Έγραψες ένα prompt.', vis: 'prompt', top: true, enter: 'up', pal: 'teal', min: 1.95 },
+  { v: 4, text: 'Πάτησες enter.', vis: 'enter', top: true, enter: 'zoom', pal: 'blue' },
+  { v: 5, text: 'Το ανέβασες!', vis: 'upload', top: true, enter: 'left', pal: 'indigo', min: 1.8 },
+  { v: 6, text: 'Σε μόλις ένα λεπτό…', vis: 'watch', top: true, enter: 'up', pal: 'maroon' },
+  { v: 7, text: 'Αυτό δεν είναι και τόσο έξυπνο.', vis: 'bulb', top: true, enter: 'drop', bg: 'light', pal: 'light' },
+  { v: 8, lead: 'Θα έλεγα πως είναι', text: 'τεμπελιά!', vis: 'glitch', hit: 4, enter: 'zoom', big: true, pal: 'red', min: 2.9 },
+  { v: 9, text: 'Το AI σίγουρα δεν σκέφτεται για σένα.', vis: 'think', top: true, enter: 'up', pal: 'purple' },
+  { v: 10, text: 'Δεν ξέρει ούτε την επιχείρησή σου, ούτε τους πελάτες σου.', vis: 'people', top: true, enter: 'left', pal: 'slate' },
+  { v: 11, text: 'Εσύ όμως τους ξέρεις!', vis: 'peopleGold', top: true, enter: 'zoom', bg: 'light', pal: 'light', min: 2.0 },
+  { v: 12, text: 'Αν δεν ξέρεις να το ελέγξεις, καλό θα ήταν να μην το χρησιμοποιήσεις καθόλου!', vis: 'switchOff', hit: 14, top: true, enter: 'up', pal: 'green' },
+  { v: 13, head: 'Αν ξέρεις:', list: ['Ρώτα.', 'Διάβασε.', 'Διόρθωσε.', 'Βάλε και λίγο τη σταλιά σου!'], listAt: [2, 3, 4, 6], enter: 'up', pal: 'deep', min: 7.2 },
+  { v: 14, text: 'Η μοίρα της επιχείρησής σου είναι στα χέρια σου.', vis: 'control', top: true, enter: 'up', bg: 'gold', pal: 'gold' },
+  { v: 15, text: 'Όχι στα χέρια ενός prompt!', vis: 'promptFall', top: true, enter: 'drop', bg: 'gold', pal: 'gold' },
+  { v: 16, text: 'Αποθήκευσέ το!', sub: 'Για την επόμενη φορά που θα πας να πατήσεις πάλι enter.', subAt: 2, vis: 'save', top: true, enter: 'zoom', bg: 'gold', pal: 'gold', logo: true, min: 5.0 },
 ];
-let acc = 0.25;
+const V_LEAD = 0.12; // voice starts this long after the screen
+const V_TAIL = 0.32;
+// local time (from screen start) at which spoken word k starts
+const wordAt = (s, k) => V_LEAD + (VOICE[s.v].words[Math.min(k, VOICE[s.v].words.length - 1)] || [0])[0];
+let acc = 0.2;
 SCREENS.forEach((s) => {
   s.at = acc;
+  s.d = Math.max(V_LEAD + VOICE[s.v].dur + V_TAIL, s.min || 0);
+  s.hitT = s.hit != null ? wordAt(s, s.hit) : 0;
   acc += s.d;
 });
 export const AS_DURATION = Math.ceil((acc + 0.2) * 10) / 10;
-const WORD_GAP = 0.1;
-const LIST_GAP = 0.7;
 
 /* ---------- small visuals (all centred in a 900×520 box) ---------- */
 const PromptBox = ({ l, text = 'γράψε μου ένα post για την επιχείρησή μου', fall = 0 }) => {
@@ -183,10 +199,10 @@ const People = ({ l, gold }) => (
   </div>
 );
 
-const Switch = ({ l, mode }) => {
+const Switch = ({ l, mode, at = 1.2 }) => {
   // mode: on | off | gold
   let on = 1;
-  if (mode === 'off') on = 1 - easeInOut(prog(l, 1.2, 1.55));
+  if (mode === 'off') on = 1 - easeInOut(prog(l, at - 0.05, at + 0.25));
   if (mode === 'gold') on = easeInOut(prog(l, 0.2, 0.55));
   const col = mode === 'gold' ? '#f2cf7c' : '#34c759';
   return (
@@ -263,22 +279,28 @@ const VIS = {
   people: (l) => <People l={l} />,
   peopleGold: (l) => <People l={l} gold />,
   switchOn: (l) => <Switch l={l} mode="on" />,
-  switchOff: (l) => <Switch l={l} mode="off" />,
+  switchOff: (l, s) => <Switch l={l} mode="off" at={s.hitT} />,
   switchGold: (l) => <Switch l={l} mode="gold" />,
   control: (l) => <Control l={l} />,
   promptFall: (l) => <PromptBox l={9} text="γράψε μου ένα post…" fall={easeInOut(prog(l, 0.7, 1.6))} />,
 };
 
 /* ---------- text ---------- */
-const Words = ({ text, t0, t }) =>
-  text.split(' ').map((w, i) => {
-    const k = easeOut(prog(t, t0 + i * WORD_GAP, t0 + i * WORD_GAP + 0.35));
+// word i of the displayed text appears with the matching (proportional) spoken word
+const Words = ({ text, s, t, from = 0, to }) => {
+  const ws = text.split(' ');
+  const spoken = VOICE[s.v].words;
+  const end = to != null ? to : spoken.length;
+  return ws.map((w, i) => {
+    const t0 = s.at + wordAt(s, from + Math.floor((i * (end - from)) / ws.length)) - 0.06;
+    const k = easeOut(prog(t, t0, t0 + 0.3));
     return (
       <span key={i} className="as__w" style={{ opacity: k, transform: `translateY(${(1 - k) * 26}px)`, filter: `blur(${(1 - k) * 10}px)` }}>
         {w}
       </span>
     );
   });
+};
 
 const enterStyle = (kind, k) => {
   if (kind === 'zoom') return { transform: `scale(${1.25 - 0.25 * k})`, opacity: k };
@@ -288,15 +310,62 @@ const enterStyle = (kind, k) => {
 };
 
 const Glitch = ({ s, t, l }) => {
-  const j = l < 0.9 ? 1 : 0.15;
+  const h = l - s.hitT;
+  const j = h < 0 ? 0 : h < 0.8 ? 1 : 0.15;
   const off = (k) => Math.round(Math.sin(t * 53 + k) * 16 * j);
+  const pop = backOut(prog(h, 0, 0.22));
   return (
-    <h1 className="as__text as__text--red as__glitch">
-      <span className="as__gl as__gl--c" style={{ transform: `translate(${off(1)}px, ${off(2) / 3}px)` }}>{s.text}</span>
-      <span className="as__gl as__gl--r" style={{ transform: `translate(${-off(3)}px, ${off(4) / 3}px)` }}>{s.text}</span>
-      <span className="as__gl as__gl--m" style={{ clipPath: j > 0.5 ? `inset(${40 + off(5) * 2}% 0 ${30 - off(6)}% 0)` : 'none', transform: `translateX(${off(7) * 2}px)` }}>{s.text}</span>
-      <span className="as__gl-base">{s.text}</span>
-    </h1>
+    <div className="as__glwrap">
+      <h2 className="as__lead"><Words text={s.lead} s={s} t={t} to={s.hit} /></h2>
+      <h1 className="as__text as__text--red as__glitch" style={{ opacity: h > 0 ? 1 : 0, transform: `scale(${1.6 - 0.6 * pop})` }}>
+        <span className="as__gl as__gl--c" style={{ transform: `translate(${off(1)}px, ${off(2) / 3}px)` }}>{s.text}</span>
+        <span className="as__gl as__gl--r" style={{ transform: `translate(${-off(3)}px, ${off(4) / 3}px)` }}>{s.text}</span>
+        <span className="as__gl as__gl--m" style={{ clipPath: j > 0.5 ? `inset(${40 + off(5) * 2}% 0 ${30 - off(6)}% 0)` : 'none', transform: `translateX(${off(7) * 2}px)` }}>{s.text}</span>
+        <span className="as__gl-base">{s.text}</span>
+      </h1>
+    </div>
+  );
+};
+
+const WALL = [
+  [POSTER_SUMMER, -270, -590, -9],
+  [POSTER_IONIKOS, 280, -560, 7],
+  [POSTER_FOUNDER, -300, 560, 6],
+  [POSTER_AMILLA, 300, 600, -6],
+  [POSTER_STAFIDA, 330, 20, 10],
+];
+
+// list screen: the AI answer, read, corrected, then the finished post
+const Proof = ({ l, at }) => {
+  const [t0, t1, t2, t3] = at;
+  const show = easeOut(prog(l, t0 - 0.1, t0 + 0.3));
+  const scroll = easeInOut(prog(l, t1, t2 - 0.1));
+  const strike = (i) => easeOut(prog(l, t2 + 0.05 + i * 0.12, t2 + 0.3 + i * 0.12));
+  const swap = easeInOut(prog(l, t2 + 0.65, t2 + 0.95));
+  const fan = easeOut(prog(l, t3 - 0.05, t3 + 0.45));
+  return (
+    <div className="as__proof" style={{ opacity: show, transform: `translateY(${(1 - show) * 80}px)` }}>
+      <div className="as__pcard" style={{ opacity: 1 - fan, transform: `scale(${1 - fan * 0.2}) rotate(${-fan * 6}deg)` }}>
+        <div className="as__pbefore" style={{ opacity: 1 - swap }}>
+          <div className="as__pscroll" style={{ transform: `translateY(${-scroll * 1050}px)` }}>
+            <img src={GPT_1} alt="" />
+            <img src={GPT_2} alt="" />
+          </div>
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="as__pstrike" style={{ top: `${18 + i * 20}%`, transform: `rotate(${i % 2 ? 2 : -2}deg) scaleX(${strike(i)})` }} />
+          ))}
+          <span className="as__ptag as__ptag--bad">ΠΡΙΝ</span>
+        </div>
+        <div className="as__pafter" style={{ opacity: swap }}>
+          <img src={MINE} alt="" />
+          <span className="as__ptag as__ptag--good">ΜΕΤΑ</span>
+        </div>
+      </div>
+      {[[CAR_1, 0, 0], [CAR_2, -230, -9], [CAR_3, 230, 9]].map(([src, x, r], i) => {
+        const k = easeOut(prog(l, t3 + i * 0.12, t3 + 0.45 + i * 0.12));
+        return <img key={i} src={src} alt="" className="as__pcar" style={{ opacity: k, zIndex: i ? 1 : 2, transform: `translate(calc(-50% + ${x * k}px), ${(1 - k) * 120}px) rotate(${r * k}deg) scale(${i ? 0.86 : 1})` }} />;
+      })}
+    </div>
   );
 };
 
@@ -315,17 +384,18 @@ const Screen = ({ s, t }) => {
     );
   }
   if (s.list) {
+    const at = s.listAt.map((k) => wordAt(s, k));
     return (
-      <div className="as__screen" style={wrap}>
-        <div className="as__list">
-          {s.head ? <div className="as__head" style={{ opacity: easeOut(prog(l, 0, 0.35)) }}>{s.head}</div> : null}
+      <div className="as__screen as__screen--list" style={wrap}>
+        <div className="as__list as__list--sm">
+          {s.head ? <div className="as__head" style={{ opacity: easeOut(prog(l, 0, 0.3)) }}>{s.head}</div> : null}
           {s.list.map((w, i) => {
-            const a = easeOut(prog(l, 0.35 + i * LIST_GAP, 0.7 + i * LIST_GAP));
-            const tick = prog(l, 0.6 + i * LIST_GAP, 0.9 + i * LIST_GAP);
+            const a = easeOut(prog(l, at[i] - 0.12, at[i] + 0.2));
+            const tick = prog(l, at[i] + 0.1, at[i] + 0.4);
             const last = i === s.list.length - 1;
             return (
               <div key={w} className={`as__item ${last ? 'as__item--last' : ''}`} style={{ opacity: a, transform: `translateX(${(1 - a) * -60}px)` }}>
-                <svg className="as__box" width="96" height="96" viewBox="0 0 96 96">
+                <svg className="as__box" width="76" height="76" viewBox="0 0 96 96">
                   <rect x="6" y="6" width="84" height="84" rx="20" fill={tick > 0 ? (last ? '#f2cf7c' : '#f5f5f2') : 'none'} stroke={last ? '#f2cf7c' : '#f5f5f2'} strokeWidth="8" />
                   <path d="M26 50 L42 64 L70 32" fill="none" stroke="#0b0b0b" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="70" strokeDashoffset={70 * (1 - tick)} />
                 </svg>
@@ -334,28 +404,31 @@ const Screen = ({ s, t }) => {
             );
           })}
         </div>
+        <Proof l={l} at={at} />
       </div>
     );
   }
-  const vis = s.vis && s.vis !== 'glitch' ? VIS[s.vis](l) : null;
+  const vis = s.vis && s.vis !== 'glitch' ? VIS[s.vis](l, s) : null;
   const text = s.vis === 'glitch' ? (
     <Glitch s={s} t={t} l={l} />
   ) : (
     <h1 className={`as__text ${s.bg === 'gold' ? 'as__text--gold' : ''} ${s.bg === 'light' ? 'as__text--dark' : ''}`}>
-      <Words text={s.text} t0={s.at + 0.12} t={t} />
+      <Words text={s.text} s={s} t={t} />
     </h1>
   );
+  const subT = s.subAt != null ? wordAt(s, s.subAt) - 0.1 : 0.9;
   const sub = s.sub ? (
-    <p className="as__sub" style={{ opacity: easeOut(prog(l, 0.9, 1.5)), transform: `translateY(${(1 - easeOut(prog(l, 0.9, 1.5))) * 20}px)` }}>{s.sub}</p>
+    <p className="as__sub" style={{ opacity: easeOut(prog(l, subT, subT + 0.5)), transform: `translateY(${(1 - easeOut(prog(l, subT, subT + 0.5))) * 20}px)` }}>{s.sub}</p>
   ) : null;
-  const shake = s.big && l < 0.4 ? Math.sin(l * 80) * 16 * (1 - l / 0.4) : 0;
+  const hl = l - s.hitT;
+  const shake = s.big && hl > 0 && hl < 0.4 ? Math.sin(hl * 80) * 18 * (1 - hl / 0.4) : 0;
   return (
     <div className="as__screen" style={{ ...wrap, transform: `translateX(${shake}px)` }}>
       {s.vis === 'glitch' ? (
         <div className="as__wall">
-          {[[POSTER_SUMMER, -330, -360, -9], [POSTER_FOUNDER, 320, 330, 8]].map(([src, x, y, r], i) => {
-            const a = easeOut(prog(l, 0.05 + i * 0.12, 0.45 + i * 0.12));
-            const st = backOut(prog(l, 0.55 + i * 0.2, 0.8 + i * 0.2));
+          {WALL.map(([src, x, y, r], i) => {
+            const a = easeOut(prog(l, 0.02 + i * 0.1, 0.4 + i * 0.1));
+            const st = backOut(prog(l, s.hitT + 0.12 + i * 0.14, s.hitT + 0.3 + i * 0.14));
             return (
               <div key={i} className="as__poster as__poster--wall" style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y + (1 - a) * (i ? 400 : -400)}px)) rotate(${r}deg)`, opacity: a }}>
                 <img src={src} alt="" />
@@ -369,7 +442,7 @@ const Screen = ({ s, t }) => {
         {s.top ? <div className="as__vis">{vis}</div> : null}
         {text}
         {sub}
-        {s.logo ? <img src={LOGO_URL} alt="" className="as__logo as__logo--end" style={{ opacity: easeOut(prog(l, 1.5, 2.1)), transform: `translateY(${(1 - easeOut(prog(l, 1.5, 2.1))) * 20}px)` }} /> : null}
+        {s.logo ? <img src={LOGO_URL} alt="" className="as__logo as__logo--end" style={{ opacity: easeOut(prog(l, s.d - 1.6, s.d - 1.0)), transform: `translateY(${(1 - easeOut(prog(l, s.d - 1.6, s.d - 1.0))) * 20}px)` }} /> : null}
         {!s.top && vis ? <div className="as__vis">{vis}</div> : null}
       </div>
     </div>
@@ -377,13 +450,22 @@ const Screen = ({ s, t }) => {
 };
 
 export const AS_SFX = [
+  ...SCREENS.map((s) => ({ t: s.at + V_LEAD, kind: 'voice', file: `assets/voice/aistrict-${s.v}.wav` })),
   ...SCREENS.flatMap((s) => {
     const at = s.at;
-    if (s.logo) return [{ t: at, kind: 'chime', pitch: 1, gain: 0.45 }];
-    if (s.list) return s.list.flatMap((_, i) => [
-      { t: at + 0.35 + i * LIST_GAP, kind: 'thud', pitch: 1 + i * 0.1, gain: 0.6 },
-      { t: at + 0.62 + i * LIST_GAP, kind: 'glock', pitch: [1, 1.12, 1.26, 1.5][i], gain: 0.4 },
-    ]);
+    if (s.list) {
+      const lt = s.listAt.map((k) => at + wordAt(s, k));
+      return [
+        ...lt.flatMap((x, i) => [
+          { t: x - 0.1, kind: 'thud', pitch: 1 + i * 0.1, gain: 0.5 },
+          { t: x + 0.12, kind: 'glock', pitch: [1, 1.12, 1.26, 1.5][i], gain: 0.35 },
+        ]),
+        { t: lt[1], kind: 'whoosh', gain: 0.2 },
+        { t: lt[2] + 0.05, kind: 'cut', gain: 0.4 },
+        { t: lt[2] + 0.65, kind: 'pop', pitch: 1.2, gain: 0.35 },
+        { t: lt[3], kind: 'whoosh', gain: 0.3 },
+      ];
+    }
     const base = [{ t: at, kind: 'whoosh', gain: 0.28 }];
     switch (s.vis) {
       case 'prompt': return [...base, ...Array.from({ length: 11 }, (_, i) => ({ t: at + 0.27 + i * 0.1, kind: 'key', pitch: 0.95 + (i % 3) * 0.07, gain: 0.7 }))];
@@ -391,13 +473,13 @@ export const AS_SFX = [
       case 'upload': return [...base, { t: at + 1.15, kind: 'pop', pitch: 1.2, gain: 0.45 }];
       case 'watch': return [...base, ...Array.from({ length: 8 }, (_, i) => ({ t: at + 0.25 + i * 0.12, kind: 'tick', pitch: 1.3, gain: 0.45 })), { t: at + 1.25, kind: 'thud', pitch: 0.9, gain: 0.6 }];
       case 'bulb': return [{ t: at, kind: 'click' }, { t: at + 0.4, kind: 'filament', pitch: 1.1 }, { t: at + 0.7, kind: 'filament', pitch: 0.9 }, { t: at + 1.1, kind: 'thud', pitch: 0.8, gain: 0.55 }];
-      case 'glitch': return [{ t: at, kind: 'thud', pitch: 0.65, gain: 1 }, { t: at + 0.02, kind: 'buzz' }, { t: at + 0.6, kind: 'thud', pitch: 1.2, gain: 0.6 }, { t: at + 0.8, kind: 'thud', pitch: 1.3, gain: 0.6 }];
+      case 'glitch': return [...base, { t: at + s.hitT, kind: 'thud', pitch: 0.65, gain: 1 }, { t: at + s.hitT + 0.02, kind: 'buzz' }, ...WALL.map((_, i) => ({ t: at + s.hitT + 0.14 + i * 0.14, kind: 'thud', pitch: 1.15 + i * 0.06, gain: 0.5 }))];
       case 'think': return [...base, { t: at + 0.9, kind: 'pop', pitch: 0.7, gain: 0.5 }];
       case 'shop': return [...base, { t: at + 0.5, kind: 'cut', gain: 0.5 }, { t: at + 0.75, kind: 'cut', gain: 0.5 }];
       case 'people': return [...base, ...[0, 1, 2].map((i) => ({ t: at + 0.15 + i * 0.22, kind: 'pop', pitch: 1 + i * 0.1, gain: 0.3 })), { t: at + 0.8, kind: 'cut', gain: 0.5 }, { t: at + 1.05, kind: 'cut', gain: 0.5 }];
       case 'peopleGold': return [{ t: at, kind: 'thud', pitch: 0.85, gain: 0.8 }, ...[0, 1, 2].map((i) => ({ t: at + 0.7 + i * 0.25, kind: 'glock', pitch: [1.26, 1.5, 2][i], gain: 0.4 }))];
       case 'switchOn': return [...base];
-      case 'switchOff': return [{ t: at, kind: 'whoosh', gain: 0.28 }, { t: at + 1.2, kind: 'click' }, { t: at + 1.25, kind: 'thud', pitch: 0.8, gain: 0.85 }];
+      case 'switchOff': return [{ t: at, kind: 'whoosh', gain: 0.28 }, { t: at + s.hitT, kind: 'click' }, { t: at + s.hitT + 0.05, kind: 'thud', pitch: 0.8, gain: 0.85 }];
       case 'switchGold': return [...base, { t: at + 0.2, kind: 'click' }, { t: at + 0.4, kind: 'glock', pitch: 1.5, gain: 0.35 }];
       case 'control': return [{ t: at - 0.1, kind: 'pad', gain: 0.8 }, { t: at, kind: 'thud', pitch: 1.1, gain: 0.6 }];
       case 'ask': return [{ t: at, kind: 'thud', pitch: 1, gain: 0.8 }, { t: at + 0.5, kind: 'pop', pitch: 1.2, gain: 0.5 }];
@@ -410,7 +492,7 @@ export const AS_SFX = [
   }),
 ];
 
-export const asImages = () => [LOGO_URL, POSTER_SUMMER, POSTER_FOUNDER, POSTER_STOP];
+export const asImages = () => [LOGO_URL, POSTER_SUMMER, POSTER_FOUNDER, POSTER_STOP, POSTER_IONIKOS, POSTER_AMILLA, POSTER_STAFIDA, GPT_1, GPT_2, MINE, CAR_1, CAR_2, CAR_3];
 
 const PAL = {
   violet: ['#120926', '#6d28d9', '#c026d3', '#4338ca'],
@@ -446,7 +528,8 @@ export default function AiStrict({ t }) {
   const current = idx >= 0 ? SCREENS[idx] : SCREENS[SCREENS.length - 1];
   const prev = idx > 0 ? SCREENS[idx - 1] : null;
   const fadeIn = prev ? easeOut(prog(t, current.at, current.at + 0.4)) : 1;
-  const red = current.vis === 'glitch' ? 1 - prog(t, current.at, current.at + 0.6) : 0;
+  const rt = current.at + current.hitT;
+  const red = current.vis === 'glitch' && t >= rt ? 1 - prog(t, rt, rt + 0.6) : 0;
   return (
     <div className="as">
       {prev && fadeIn < 1 ? <Mesh pal={prev.pal} t={t} seed={idx - 1} /> : null}

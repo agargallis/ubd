@@ -351,11 +351,28 @@ KINDS = {
 }
 
 
+def load_voice(rel):
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', rel)
+    with wave.open(path) as w:
+        assert w.getframerate() == SR and w.getsampwidth() == 2
+        x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64) / 32768
+        if w.getnchannels() == 2:
+            x = x.reshape(-1, 2).mean(1)
+    return np.stack([x, x], 1)
+
+
 def main():
     cues = json.load(open(sys.argv[1]))
     duration = float(sys.argv[2])
     out = np.zeros((int(duration * SR) + SR, 2))
+    voice = np.zeros_like(out)
     for c in cues:
+        if c['kind'] == 'voice':
+            v = load_voice(c['file']) * c.get('gain', 1)
+            i = int(c['t'] * SR)
+            voice[i:i + len(v)] += v[: len(voice) - i]
+            continue
         s = KINDS[c['kind']](c) * c.get('gain', 1)
         i = int(c['t'] * SR)
         if i < 0:
@@ -368,6 +385,19 @@ def main():
     out = out[: int(duration * SR)]
     peak = np.abs(out).max() or 1
     out = out / peak * 10 ** (-4 / 20)
+    if np.abs(voice).max() > 0:
+        # voice-over on top: effects sit lower and dip further while someone speaks
+        voice = voice[: len(out)]
+        lvl = np.abs(voice[:, 0])
+        k = int(0.05 * SR)
+        lvl = np.convolve(lvl, np.ones(k) / k, 'same')
+        duck = 1 - 0.45 * np.clip(lvl / 0.05, 0, 1)
+        k2 = int(0.15 * SR)
+        duck = np.convolve(duck, np.ones(k2) / k2, 'same')
+        out = out * 0.42 * duck[:, None] + voice
+        peak = np.abs(out).max() or 1
+        if peak > 10 ** (-1.5 / 20):
+            out = out / peak * 10 ** (-1.5 / 20)
     pcm = (out * 32767).astype('<i2')
     with wave.open(sys.argv[3], 'wb') as w:
         w.setnchannels(2)

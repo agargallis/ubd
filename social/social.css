@@ -3834,3 +3834,21 @@ img.social-box__mark {
 .as__qbubble--think { position: absolute; right: -40px; top: -30px; right: -50px; left: auto; }
 .as .as__sub { font-family: 'Whiz Bang', sans-serif !important; font-weight: 400; font-size: 58px; }
 .as__glitch { text-shadow: 0 8px 40px rgba(0,0,0,.6); }
+.as__glwrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.as__lead { margin: 0; font-size: 84px; font-weight: 900; line-height: 1.06; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.6); }
+.as__poster--wall { width: 430px; height: 580px; }
+.as__screen--list { justify-content: flex-start; padding-top: 170px; gap: 50px; }
+.as__list--sm { gap: 20px; }
+.as__list--sm .as__item { gap: 28px; font-size: 76px; }
+.as__list--sm .as__head { font-size: 64px; margin-bottom: 4px; }
+.as__proof { position: relative; width: 880px; height: 960px; }
+.as__pcard { position: absolute; inset: 0; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 6px rgba(255,255,255,.9); }
+.as__pbefore, .as__pafter { position: absolute; inset: 0; }
+.as__pscroll img { display: block; width: 100%; }
+.as__pafter { display: flex; align-items: center; background: #fff; }
+.as__pafter img { width: 100%; display: block; }
+.as__pstrike { position: absolute; left: 6%; width: 88%; height: 16px; border-radius: 8px; background: #ff3b30; transform-origin: left center; box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
+.as__ptag { position: absolute; left: 28px; bottom: 28px; padding: 10px 30px; border-radius: 999px; color: #fff; font-size: 44px; font-weight: 900; letter-spacing: .08em; }
+.as__ptag--bad { background: #ff3b30; }
+.as__ptag--good { background: #16a34a; }
+.as__pcar { position: absolute; left: 50%; top: 10px; width: 680px; border-radius: 26px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.75), 0 0 0 5px rgba(255,255,255,.9); }
