@@ -279,7 +279,42 @@ def harp(pitch=1.0):
     return out
 
 
+def key(pitch=1.0):
+    # one keyboard key: short filtered click with a tiny body
+    n = int(0.09 * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal(n) * env(n, 0.0005, 0.012)
+    click = noise - lowpass(noise, 1500 * pitch)
+    body = np.sin(2 * np.pi * 180 * pitch * t) * env(n, 0.001, 0.02) * 0.35
+    mono = (click * 0.5 + body) * 0.6
+    return np.stack([mono, mono], 1)
+
+
+def buzz(length=0.55):
+    # wrong-answer buzzer: two detuned square-ish tones with a thump
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    tone = np.sign(np.sin(2 * np.pi * 110 * t)) * 0.5 + np.sign(np.sin(2 * np.pi * 116.5 * t)) * 0.5
+    tone = lowpass(tone, 900) * env(n, 0.005, 0.35) * 0.22
+    thump = np.sin(2 * np.pi * 60 * t) * np.exp(-t / 0.08) * 0.5
+    mono = tone + thump
+    return np.stack([mono, mono], 1)
+
+
+def ding(pitch=1.0):
+    # clean success ding: two bright partials, long tail
+    n = int(1.4 * SR)
+    t = np.arange(n) / SR
+    f = 1318.5 * pitch
+    s = (np.sin(2 * np.pi * f * t) + 0.45 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / 0.15)) * np.exp(-t / 0.5)
+    s = s * env(n, 0.002, 10) * 0.3
+    return np.stack([s * 0.95, s], 1)
+
+
 KINDS = {
+    'key': lambda c: key(c.get('pitch', 1)),
+    'buzz': lambda c: buzz(),
+    'ding': lambda c: ding(c.get('pitch', 1)),
     'wind': lambda c: wind(),
     'filament': lambda c: filament(c.get('pitch', 1)),
     'pad': lambda c: pad(),
