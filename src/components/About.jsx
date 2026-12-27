@@ -185,8 +185,8 @@ export const PROJECTS = [
   
 // Former clients who helped us start; shown in a small thank-you note under the projects.
 const PAST_CLIENTS = [
-  { title: 'Άσπρο Πρόβατο', image: 'https://i.imgur.com/8mTd5fq.png', alt: 'Λογότυπο του Άσπρο Πρόβατο' },
-  { title: 'Molte Vita', image: 'https://i.imgur.com/onRphz0.png', alt: 'Λογότυπο του Molte Vita' },
+  { title: 'Άσπρο Πρόβατο', image: 'https://i.imgur.com/8mTd5fq.png', alt: 'Λογότυπο του Άσπρο Πρόβατο', url: 'https://aspro-provato.vercel.app' },
+  { title: 'Molte Vita', image: 'https://i.imgur.com/onRphz0.png', alt: 'Λογότυπο του Molte Vita', url: 'https://moltevita.vercel.app' },
 ];
 
 export const ABOUT_TRANSLATIONS = {
@@ -345,9 +345,9 @@ const About = ({ language }) => {
           <p className="lux-thanks__label">{t.thanks}</p>
           <div className="lux-thanks__logos">
             {PAST_CLIENTS.map((client) => (
-              <span key={client.title} title={client.title}>
+              <a key={client.title} href={client.url} target="_blank" rel="noopener noreferrer" title={client.title}>
                 <img src={client.image} alt={client.alt} loading="lazy" />
-              </span>
+              </a>
             ))}
           </div>
         </motion.div>
