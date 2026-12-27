@@ -477,3 +477,13 @@ h2.adm-named .adm-logo { width: 3rem; height: 3rem; }
 .adm-chip--sponsor { display: inline-flex; align-items: center; gap: 0.3rem; color: #b4532a; background: rgba(232, 121, 72, 0.1); border-color: rgba(232, 121, 72, 0.28); }
 .adm-client__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .adm-total.is-sponsor strong, .adm-total.is-sponsor span { color: #b4532a; }
+
+/* Accounts: a row of tiny provider marks instead of a long title */
+.adm-marks { display: inline-flex; align-items: center; gap: 0.3rem; }
+.adm-marks .adm-brand { width: 1.3rem; height: 1.3rem; border-radius: 0.4rem; }
+.adm-marks .adm-brand svg { width: 0.8rem; height: 0.8rem; }
+.adm-nav button .adm-marks { display: inline-flex; }
+.adm-nav button .adm-marks .adm-brand { display: inline-grid; }
+.adm-title--marks { display: flex; align-items: center; gap: 0.45rem; }
+.adm-title--marks .adm-brand { width: 2.1rem; height: 2.1rem; border-radius: 0.6rem; }
+.adm-title--marks .adm-brand svg { width: 1.2rem; height: 1.2rem; }

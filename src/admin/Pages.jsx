@@ -249,7 +249,8 @@ export const Paths = ({ clients, onEdit, refreshKey }) => {
 };
 
 // ---------- Supabase / Netlify / Resend: like the notes, "account: who uses it" ----------
-const PROVIDER_ORDER = ['Supabase', 'Netlify', 'Resend', 'Formspree'];
+export const ACCOUNT_PROVIDERS = ['Supabase', 'Netlify', 'Resend', 'Formspree'];
+const PROVIDER_ORDER = ACCOUNT_PROVIDERS;
 
 export const Accounts = ({ clients, onEdit, refreshKey }) => {
   const byId = useClientsById(clients);
@@ -259,7 +260,9 @@ export const Accounts = ({ clients, onEdit, refreshKey }) => {
   const providers = [...new Set([...PROVIDER_ORDER, ...rows.map((r) => r.provider)])];
   return (
     <>
-      <h1 className="adm-title">Supabase, Netlify, Resend και Formspree</h1>
+      <h1 className="adm-title adm-title--marks" aria-label="Λογαριασμοί">
+        {PROVIDER_ORDER.map((p) => <span key={p} title={p}><BrandMark name={p} /></span>)}
+      </h1>
       {providers.map((provider) => {
         const mine = rows.filter((r) => r.provider === provider);
         if (!mine.length && !PROVIDER_ORDER.includes(provider)) return null;

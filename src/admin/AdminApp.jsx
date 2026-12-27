@@ -6,7 +6,8 @@ import Login from './Login';
 import Clients from './Clients';
 import ClientDetail from './ClientDetail';
 import RecordForm from './RecordForm';
-import { Money, Projects, Domains, Paths, Accounts, Prospects, Ideas } from './Pages';
+import { Money, Projects, Domains, Paths, Accounts, Prospects, Ideas, ACCOUNT_PROVIDERS } from './Pages';
+import { BrandMark } from './Section';
 import { SECTIONS } from './sections';
 import './admin.css';
 
@@ -16,7 +17,7 @@ const NAV = [
   { key: 'clients', label: 'Πελάτες', icon: Users, page: Clients },
   { key: 'domains', label: 'Domains', icon: Globe, page: Domains },
   { key: 'paths', label: 'Admin paths', icon: KeyRound, page: Paths },
-  { key: 'accounts', label: 'Supabase, Netlify, Resend και Formspree', icon: Server, page: Accounts },
+  { key: 'accounts', label: 'Λογαριασμοί', icon: Server, page: Accounts, marks: ACCOUNT_PROVIDERS },
   { key: 'prospects', label: 'Πιθανοί πελάτες', icon: PhoneCall, page: Prospects },
   { key: 'ideas', label: 'Ιδέες', icon: Lightbulb, page: Ideas },
   { key: 'projects', label: 'Τα projects μου', icon: FolderGit2, page: Projects },
@@ -199,10 +200,16 @@ const Shell = () => {
       <aside className="adm-nav">
         <img src="https://i.imgur.com/I7mGxrV.png" alt="UBD" className="adm-nav__logo" />
         <nav>
-          {NAV.map(({ key, label, icon: Icon }) => (
-            <button key={key} type="button" className={view === key ? 'is-active' : ''} onClick={() => go(key)}>
-              <Icon className="h-4 w-4" />
-              <span>{label}</span>
+          {NAV.map(({ key, label, icon: Icon, marks }) => (
+            <button key={key} type="button" className={view === key ? 'is-active' : ''} onClick={() => go(key)} title={marks ? marks.join(', ') : undefined} aria-label={marks ? label : undefined}>
+              {marks ? (
+                <span className="adm-marks" aria-hidden="true">{marks.map((m) => <BrandMark key={m} name={m} />)}</span>
+              ) : (
+                <>
+                  <Icon className="h-4 w-4" />
+                  <span>{label}</span>
+                </>
+              )}
             </button>
           ))}
         </nav>
