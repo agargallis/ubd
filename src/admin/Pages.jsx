@@ -249,7 +249,7 @@ export const Paths = ({ clients, onEdit, refreshKey }) => {
 };
 
 // ---------- Supabase / Netlify / Resend: like the notes, "account: who uses it" ----------
-export const ACCOUNT_PROVIDERS = ['Supabase', 'Netlify', 'Resend', 'Formspree'];
+export const ACCOUNT_PROVIDERS = ['Supabase', 'Netlify', 'Hostinger', 'Resend', 'Formspree'];
 const PROVIDER_ORDER = ACCOUNT_PROVIDERS;
 
 export const Accounts = ({ clients, onEdit, refreshKey }) => {
